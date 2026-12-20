@@ -111,4 +111,45 @@ class HtPasswdTest extends TestCase
 
         return '$apr1$' . $salt . '$' . $hash;
     }
+
+    /** 1.2.0: a name that would break the file is refused (a ":" or a line break injected a line) */
+    #[DataProvider('badNames')]
+    public function testANameThatBreaksTheFileIsRefused(string $name): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A .htpasswd user name cannot be empty or contain ":", a carriage return or a line feed');
+
+        (new HtPasswd())->addUser($name, 'secret');
+    }
+
+    public static function badNames(): array
+    {
+        return [
+            'empty' => [''],
+            'colon' => ['a:b'],
+            'line feed' => ["a\nb:\$apr1\$x"],
+            'carriage return' => ["a\rb"],
+        ];
+    }
+
+    /** 1.2.0: bcrypt on request, which Apache 2.4 reads */
+    public function testBcryptOnRequest(): void
+    {
+        $line = (new HtPasswd())->addUser('admin', 'p4ss word', true)->toString();
+
+        $this->assertSame(1, preg_match('/^admin:(\$2y\$\d\d\$[.\/0-9A-Za-z]{53})\n$/D', $line, $match), $line);
+        $this->assertTrue(password_verify('p4ss word', $match[1]));
+    }
+
+    /** 1.2.0: the APR1 salt draws from the 64 characters of the alphabet (it drew 8 distinct ones of 36) */
+    public function testTheApr1SaltUsesTheWholeAlphabet(): void
+    {
+        $chars = '';
+        for ($i = 0; $i < 60; $i++) {
+            preg_match('/\$apr1\$([^$]{8})\$/', (new HtPasswd())->addUser('u', 'x')->toString(), $match);
+            $chars .= $match[1];
+        }
+
+        $this->assertMatchesRegularExpression('/[A-Z.\/]/', $chars);
+    }
 }

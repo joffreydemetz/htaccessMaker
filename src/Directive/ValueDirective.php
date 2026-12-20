@@ -24,16 +24,25 @@ class ValueDirective extends Directive
 {
     protected string $value;
 
+    /**
+     * @param string $value Everything rendered after the directive name.
+     */
     public function __construct(string $value)
     {
         $this->value = $value;
     }
 
+    /**
+     * Return the value as given.
+     */
     public function value(): string
     {
         return $this->value;
     }
 
+    /**
+     * Render the "Name value" line, or '' when the value is empty or blank.
+     */
     public function toString(bool $showComments = true, int $indent = 0): string
     {
         if (empty(trim($this->value()))) {

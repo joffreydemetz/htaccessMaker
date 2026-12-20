@@ -24,6 +24,9 @@ class RewriteBase extends Directive
     protected string $name = 'RewriteBase';
     protected string $urlPath;
 
+    /**
+     * @param string $urlPath The URL path; a trailing slash is added when missing.
+     */
     public function __construct(string $urlPath)
     {
         if ($urlPath !== '/' && !str_ends_with($urlPath, '/')) {
@@ -33,6 +36,9 @@ class RewriteBase extends Directive
         $this->urlPath = $urlPath;
     }
 
+    /**
+     * Render the URL path.
+     */
     protected function value(): string
     {
         return $this->urlPath;

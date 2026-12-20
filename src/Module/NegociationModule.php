@@ -24,11 +24,26 @@ use JDZ\HtaccessMaker\Directive\Options;
  */
 class NegociationModule extends IfModule
 {
+    /**
+     * Create the <IfModule mod_negotiation.c> block, empty until process() or the add methods fill it.
+     */
     public function __construct()
     {
         parent::__construct('mod_negotiation.c');
     }
 
+    /**
+     * Add the MultiViews option, the custom options and the IndexIgnore line.
+     *
+     * This module has no "enabled" key: every call adds its directives.
+     *
+     * Config keys:
+     * - multiViews: true renders "Options +MultiViews", false "Options -MultiViews" (default false)
+     * - customOptions: tokens for one more Options line (default [])
+     * - indexIgnore: the IndexIgnore pattern, empty for none (default '*')
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         $config = array_merge([

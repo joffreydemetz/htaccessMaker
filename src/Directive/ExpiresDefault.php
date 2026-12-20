@@ -24,11 +24,17 @@ class ExpiresDefault extends Directive
     protected string $name = 'ExpiresDefault';
     private string $expires;
 
+    /**
+     * @param string $expires The expiry rule, e.g. "access plus 2 days".
+     */
     public function __construct(string $expires)
     {
         $this->expires = $expires;
     }
 
+    /**
+     * Render the expiry rule in double quotes.
+     */
     public function value(): string
     {
         return '"' . $this->expires . '"';

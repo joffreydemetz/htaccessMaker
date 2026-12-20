@@ -22,12 +22,21 @@ class Comment extends Directive
     protected string $comment;
     protected string $border;
 
+    /**
+     * @param string $comment The text, one "# " line per non-empty line.
+     * @param string $border A line written above and below the comment (with an empty line around), e.g. "# ====".
+     */
     public function __construct(string $comment, string $border = '')
     {
         $this->comment = $comment;
         $this->border = $border;
     }
 
+    /**
+     * Render each non-empty line of the text as a "# " line, framed by the border when one is set.
+     *
+     * @return string The comment lines, or '' when comments are off (and the comment is not forced) or the text is empty.
+     */
     public function toString(bool $showComments = true, int $indent = 0): string
     {
         if (!$showComments && !$this->forceComment) {

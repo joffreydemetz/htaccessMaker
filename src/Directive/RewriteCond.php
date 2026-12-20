@@ -27,6 +27,11 @@ class RewriteCond extends Directive
     protected string $condPattern;
     protected array $flags;
 
+    /**
+     * @param string $testString The tested string, e.g. "%{REQUEST_URI}".
+     * @param string $condPattern The condition pattern, e.g. "!-f" or a regex.
+     * @param string[] $flags e.g. ['NC', 'OR'].
+     */
     public function __construct(string $testString, string $condPattern, array $flags = [])
     {
         $this->testString = $testString;
@@ -34,6 +39,9 @@ class RewriteCond extends Directive
         $this->flags = $flags;
     }
 
+    /**
+     * Render "testString condPattern [flags]".
+     */
     protected function value(): string
     {
         $value = $this->testString . ' ' . $this->condPattern;

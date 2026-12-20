@@ -25,6 +25,15 @@ class ForceSecureRewrite extends RewriteModule
         'excludePaths' => [],
     ];
 
+    /**
+     * Add the rewrite that redirects HTTP requests to HTTPS with a 301.
+     *
+     * Config keys:
+     * - excludePaths: URI regexes kept on HTTP, each anchored as ^path$ (default [])
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {

@@ -90,4 +90,33 @@ class ContainerTest extends BaseContainerTest
 
         $this->assertSame("<IfModule mod_headers.c>\n  Header set X-Test 1\n</IfModule>\n\n\n\n\n\n", $outer->toString());
     }
+
+    /** 1.2.0: a module switched off renders nothing, not even the directive its constructor adds */
+    #[\PHPUnit\Framework\Attributes\DataProvider('modules')]
+    public function testAnExplicitlyDisabledModuleRendersNothing(string $class): void
+    {
+        $module = new $class();
+        $module->process(['enabled' => false]);
+        $module->ensureApacheCompatibility();
+
+        $this->assertSame('', $module->toString());
+    }
+
+    public static function modules(): array
+    {
+        return [
+            'deflate' => [\JDZ\HtaccessMaker\Module\DeflateModule::class],
+            'expires' => [\JDZ\HtaccessMaker\Module\ExpiresModule::class],
+            'rewrite' => [\JDZ\HtaccessMaker\Module\ForceSecureRewrite::class],
+        ];
+    }
+
+    /** an empty config keeps the constructor's directive (a module filled through its methods needs it) */
+    public function testAnEmptyConfigKeepsTheConstructorDirective(): void
+    {
+        $module = new \JDZ\HtaccessMaker\Module\DeflateModule();
+        $module->process([]);
+
+        $this->assertStringContainsString('SetOutputFilter DEFLATE', $module->toString());
+    }
 }

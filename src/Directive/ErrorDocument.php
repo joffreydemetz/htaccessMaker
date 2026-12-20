@@ -24,14 +24,25 @@ class ErrorDocument extends Directive
     private int $code;
     private ?string $value = null;
 
+    /**
+     * @param int $code The HTTP status code.
+     * @param string|null $value The page URL or message shown for that status.
+     */
     public function __construct(int $code, ?string $value = null)
     {
         $this->code = $code;
         $this->value = $value;
     }
 
+    /**
+     * Render "code value".
+     */
     protected function value(): string
     {
+        if (null === $this->value || '' === $this->value) {
+            return (string) $this->code;
+        }
+
         return $this->code . ' ' . $this->value;
     }
 }

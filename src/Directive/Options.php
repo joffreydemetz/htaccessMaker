@@ -24,6 +24,9 @@ class Options extends Directive
 
     private array $options = [];
 
+    /**
+     * @param string|string[] $options The option tokens, e.g. ['-MultiViews'] or "+FollowSymLinks -Indexes".
+     */
     public function __construct(array|string $options = [])
     {
         if (is_string($options)) {
@@ -32,6 +35,9 @@ class Options extends Directive
         $this->options = $options;
     }
 
+    /**
+     * Render the option tokens, space-separated, without duplicates.
+     */
     public function value(): string
     {
         return implode(' ', array_unique($this->options));

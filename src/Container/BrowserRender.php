@@ -22,6 +22,14 @@ use JDZ\HtaccessMaker\Directive\Header;
  */
 class BrowserRender extends Container
 {
+    /**
+     * Add a <FilesMatch> block for .php and .html files that sets the Content-Style-Type
+     * (text/css) and Content-Script-Type (text/javascript) headers.
+     *
+     * Reads only the "enabled" key (see Container::parseConfig()).
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {
@@ -29,7 +37,7 @@ class BrowserRender extends Container
         }
 
         $filesMatch = new FilesMatch();
-        $filesMatch->process(['pattern' => '.(php|html)$']);
+        $filesMatch->process(['pattern' => '\.(php|html)$']);
         $filesMatch->addDirective(new Header('Content-Style-Type', 'text/css', 'set'));
         $filesMatch->addDirective(new Header('Content-Script-Type', 'text/javascript', 'set'));
         $this->addDirective($filesMatch);

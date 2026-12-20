@@ -18,7 +18,7 @@ use JDZ\CspMaker\Policy;
  * files, integration recipes). This subclass keeps the old htaccessMaker API
  * (`addToGroup()`, `merge($csp, $overwrite)`) working.
  *
- * @deprecated Use JDZ\CspMaker\CspBuilder / JDZ\CspMaker\Policy directly.
+ * @deprecated since 1.1.0, removed in 2.0.0: use JDZ\CspMaker\CspBuilder / JDZ\CspMaker\Policy directly.
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Csp extends Policy
@@ -28,7 +28,9 @@ class Csp extends Policy
      */
     public function addToGroup(string $group, array $items, bool $overwrite = false): self
     {
-        return $overwrite ? $this->set($group, $items) : $this->add($group, $items);
+        $overwrite ? $this->set($group, $items) : $this->add($group, $items);
+
+        return $this;
     }
 
     /**

@@ -34,6 +34,9 @@ class DeflateModule extends IfModule
         'varyHeader' => true,
     ];
 
+    /**
+     * Create the <IfModule mod_deflate.c> block (its tag always rendered), starting with "SetOutputFilter DEFLATE".
+     */
     public function __construct()
     {
         parent::__construct('mod_deflate.c');
@@ -43,6 +46,15 @@ class DeflateModule extends IfModule
 
     /**
      * Process configuration to generate deflate/compression directives
+     *
+     * Config keys:
+     * - mimeTypes: the types of the AddOutputFilterByType DEFLATE line (default HTML, CSS, JS, JSON)
+     * - browserCompatibility: add the BrowserMatch lines for old browsers (default true)
+     * - fileExclusions: exclude the already compressed extensions, plus these URI paths (default []: no exclusion)
+     * - varyHeader: append Accept-Encoding to Vary unless dont-vary is set (default true)
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
      */
     public function process(array $config = []): void
     {
@@ -73,6 +85,8 @@ class DeflateModule extends IfModule
 
     /**
      * Add MIME types for compression
+     *
+     * @param string[] $mimeTypes
      */
     public function addMimeTypes(array $mimeTypes): self
     {
@@ -98,6 +112,11 @@ class DeflateModule extends IfModule
 
     /**
      * Exclude already compressed files
+     *
+     * Always excludes the gif, jpeg, png, ico, zip, gz and pdf extensions; each listed path
+     * is matched literally against the whole Request_URI and also skips the Vary header.
+     *
+     * @param string[] $files URI paths, e.g. '/feed.xml'.
      */
     public function addFileExclusions(array $files = []): self
     {

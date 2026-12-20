@@ -30,11 +30,21 @@ class MimeTypes extends Container
         'includeDocuments' => false,
     ];
 
+    /**
+     * Merge the config like Container::parseConfig(); when it gives no mimeTypes and
+     * does not set includeCommonWeb itself, includeCommonWeb is turned on.
+     *
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>|false
+     */
     protected function parseConfig(array $config): array|false
     {
+        // the common web types are the default only when the config does not say includeCommonWeb itself
+        $commonWebGiven = array_key_exists('includeCommonWeb', $config);
+
         $config = parent::parseConfig($config);
 
-        if ($config && empty($config['mimeTypes'])) {
+        if ($config && empty($config['mimeTypes']) && !$commonWebGiven) {
             $config['includeCommonWeb'] = true;
         }
 
@@ -45,6 +55,18 @@ class MimeTypes extends Container
         return $config;
     }
 
+    /**
+     * Add the AddType lines the config asks for.
+     *
+     * Config keys:
+     * - mimeTypes: custom types, as type => extension(s) or a list of ['type' => ..., 'extensions' => [...]]
+     * - includeCommonWeb: add the CSS, JS, JSON, XML, SVG, icon, text and font types
+     * - includeImages: add the image types
+     * - includeDocuments: add the PDF and Office types
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {
@@ -74,6 +96,10 @@ class MimeTypes extends Container
 
     /**
      * Add a single MIME type with its file extensions
+     *
+     * Renders "AddType type .ext1 .ext2"; nothing when the type or the extensions are empty.
+     *
+     * @param string[] $extensions File extensions, with their leading dot.
      */
     public function addMimeType(string $mimeType, array $extensions): self
     {
@@ -85,6 +111,9 @@ class MimeTypes extends Container
 
     /**
      * Add multiple MIME types
+     *
+     * @param array<mixed> $mimeTypes Either type => extension(s) (a string or a list),
+     * or a list of ['type' => string, 'extensions' => string[]].
      */
     public function addMimeTypes(array $mimeTypes): self
     {
@@ -112,10 +141,8 @@ class MimeTypes extends Container
         $commonTypes = [
             ['type' => 'text/css', 'extensions' => ['.css']],
             ['type' => 'text/javascript', 'extensions' => ['.js']],
-            ['type' => 'application/javascript', 'extensions' => ['.js']],
             ['type' => 'application/json', 'extensions' => ['.json']],
             ['type' => 'application/xml', 'extensions' => ['.xml']],
-            ['type' => 'text/xml', 'extensions' => ['.xml']],
             ['type' => 'image/svg+xml', 'extensions' => ['.svg', '.svgz']],
             ['type' => 'image/x-icon', 'extensions' => ['.ico']],
             ['type' => 'text/plain', 'extensions' => ['.txt']],

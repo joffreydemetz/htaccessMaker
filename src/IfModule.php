@@ -25,23 +25,37 @@ class IfModule extends Container
     protected string $module;
     protected bool $ignoreTag = true;
 
+    /**
+     * @param string $module The module identifier of the <IfModule> tag, e.g. "mod_rewrite.c".
+     */
     public function __construct(string $module)
     {
         $this->module = $module;
     }
 
+    /**
+     * Render the directives without (true) or inside (false) the <IfModule> tag.
+     */
     public function withIgnoreTag(bool $ignoreTag = true): self
     {
         $this->ignoreTag = $ignoreTag;
         return $this;
     }
 
+    /**
+     * Turn the <IfModule> tag on for this container and its nested containers.
+     */
     public function ensureApacheCompatibility(): self
     {
         $this->ignoreTag = false;
-        return parent::ensureApacheCompatibility();
+        parent::ensureApacheCompatibility();
+
+        return $this;
     }
 
+    /**
+     * The module name, rendered inside the opening <IfModule> tag.
+     */
     public function attributes(): string
     {
         return ' ' . $this->module;

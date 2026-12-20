@@ -15,4 +15,10 @@ class ErrorDocumentTest extends TestCase
 
         $this->assertSame('ErrorDocument 404 /404.html', $directive->toString());
     }
+
+    /** 1.2.0: no trailing space without a value */
+    public function testWithoutAValue(): void
+    {
+        $this->assertSame('ErrorDocument 404', (new ErrorDocument(404))->toString());
+    }
 }

@@ -26,6 +26,11 @@ class AddHandler extends ValueDirective
 {
     protected string $name = 'AddHandler';
 
+    /**
+     * Render "AddHandler handler .ext1 .ext2"; without extensions the directive renders nothing.
+     *
+     * @param string[] $extensions File extensions, with their leading dot.
+     */
     public function __construct(string $handler,  array $extensions = [])
     {
         if ($extensions) {

@@ -19,6 +19,13 @@ use JDZ\HtaccessMaker\Directive\Comment;
  */
 class RedirectWwwRewrite extends RewriteModule
 {
+    /**
+     * Add the rewrite that redirects www.host requests to https://host with a 301.
+     *
+     * Reads only the "enabled" key (see Container::parseConfig()).
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {

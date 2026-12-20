@@ -29,6 +29,11 @@ class Header extends Directive
     private bool $vary = false;
     private string $condition = '';
 
+    /**
+     * @param string $header The header name.
+     * @param string|null $value The header value; null renders no value (as for unset).
+     * @param string $action The Header action (set, append, unset, ...); '' means set.
+     */
     public function __construct(string $header = '', ?string $value = null, string $action = '')
     {
         $this->header = $header;
@@ -36,18 +41,31 @@ class Header extends Directive
         $this->action = $action ? $action : 'set';
     }
 
+    /**
+     * Add the "always" condition, so the header is also sent on error responses.
+     */
     public function withAlways(bool $always = true): self
     {
         $this->always = $always;
         return $this;
     }
 
+    /**
+     * No effect on the output: Apache's Header directive has no vary token. Kept so older
+     * callers still work; use setCondition('!dont-vary') to skip the header per request.
+     *
+     * @deprecated since 1.2.0, removed in 2.0.0: drop the call, it changes nothing.
+     */
     public function withVary(bool $vary = true): self
     {
         $this->vary = $vary;
         return $this;
     }
 
+    /**
+     * Set the condition rendered at the end of the line: "env=..." and "expr=..." are kept
+     * as given, a bare variable name ("foo", "!foo") becomes "env=foo" / "env=!foo".
+     */
     public function setCondition(string $condition): self
     {
         // Apache requires conditions in `env=[!]varname` or `expr=expression` form.
@@ -60,6 +78,10 @@ class Header extends Directive
         return $this;
     }
 
+    /**
+     * Render "[always] action [header] [value] [condition]", the value quoted when it needs it.
+     * The value is dropped for the unset action.
+     */
     public function value(): string
     {
         if ('unset' === $this->action) {
@@ -112,7 +134,8 @@ class Header extends Directive
 
         // Values that need quotes: contain spaces, semicolons, commas, hyphens, special chars
         if (preg_match('/[\s;,=\'"()<>\-\/]/', $value)) {
-            return '"' . $value . '"';
+            // Apache reads \" as a quote inside a quoted argument
+            return '"' . str_replace('"', '\\"', $value) . '"';
         }
 
         // Single words like DENY, SAMEORIGIN, nosniff don't need quotes

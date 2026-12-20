@@ -23,11 +23,11 @@ Header unset X-Powered-By
 # Anti XSS
 ######
 
-Header set X-XSS-Protection "1; mode=block"
+Header always set X-XSS-Protection "1; mode=block"
 Header always append X-Frame-Options SAMEORIGIN
-Header set X-Content-Type-Options nosniff
+Header always set X-Content-Type-Options nosniff
 Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
 # UA Compatible
 Header set X-UA-Compatible "IE=Edge"
@@ -35,7 +35,7 @@ Header set X-UA-Compatible "IE=Edge"
   Header unset X-UA-Compatible
 </FilesMatch>
 
-<FilesMatch ".(php|html)$">
+<FilesMatch "\.(php|html)$">
   Header set Content-Style-Type "text/css"
   Header set Content-Script-Type "text/javascript"
 </FilesMatch>

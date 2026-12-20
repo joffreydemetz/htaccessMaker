@@ -26,6 +26,11 @@ class RewriteRule extends Directive
     protected string $substitution;
     protected array $flags;
 
+    /**
+     * @param string $pattern The regex matched against the URL path.
+     * @param string $substitution The target, or "-" for no substitution.
+     * @param string[] $flags e.g. ['R=301', 'L'].
+     */
     public function __construct(string $pattern, string $substitution, array $flags = [])
     {
         $this->pattern = $pattern;
@@ -33,6 +38,9 @@ class RewriteRule extends Directive
         $this->flags = $flags;
     }
 
+    /**
+     * Render "pattern substitution [flags]".
+     */
     protected function value(): string
     {
         $value = $this->pattern . ' ' . $this->substitution;

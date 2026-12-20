@@ -9,7 +9,10 @@
 
 namespace JDZ\HtaccessMaker;
 
-/** 
+/**
+ * A blank line between directives: it renders as nothing and the HtAccess file
+ * or container it sits in outputs an empty line for it.
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class EmptyLine extends Directive {}

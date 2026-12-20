@@ -29,6 +29,9 @@ class LimitExcept extends Container
         'authMethods' => [],
     ];
 
+    /**
+     * Render the <LimitExcept METHOD ...> block, or '' while no method is set.
+     */
     public function toString(bool $showComments = true, int $indent = 0): string
     {
         if (!$this->authMethods) {
@@ -38,6 +41,13 @@ class LimitExcept extends Container
         return parent::toString($showComments, $indent);
     }
 
+    /**
+     * Merge the config like Container::parseConfig(), storing the authMethods it gives
+     * or keeping the current ones when it gives none.
+     *
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>|false false when the block is off or there is no method.
+     */
     protected function parseConfig(array $config): array|false
     {
         if (empty($config['authMethods'])) {
@@ -45,7 +55,7 @@ class LimitExcept extends Container
                 $config['authMethods'] = $this->authMethods;
             }
         } else {
-            $this->authMethods = $config['authMethods'] ?? [];
+            $this->authMethods = $config['authMethods'];
         }
 
         $config = parent::parseConfig($config);
@@ -61,6 +71,15 @@ class LimitExcept extends Container
         return $config;
     }
 
+    /**
+     * Set the HTTP methods of the block.
+     *
+     * Config keys:
+     * - authMethods: the HTTP methods left out of the limit, e.g. ['GET', 'POST']
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (empty($config['authMethods']) && $this->authMethods) {
@@ -74,6 +93,9 @@ class LimitExcept extends Container
         $this->authMethods = $config['authMethods'];
     }
 
+    /**
+     * The HTTP methods, space-separated without duplicates, rendered inside the opening <LimitExcept> tag.
+     */
     public function attributes(): string
     {
         $this->authMethods = array_unique($this->authMethods);

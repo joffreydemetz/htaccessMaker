@@ -21,6 +21,23 @@ use JDZ\HtaccessMaker\Directive\Comment;
  */
 class RoutingRewrite extends RewriteModule
 {
+    /**
+     * Add the routing rewrites: RewriteBase, trailing slash redirect, custom rules,
+     * versioned files, domain apps and the default front controller, in that order.
+     *
+     * This module has no "enabled" key: every call adds its directives.
+     *
+     * Config keys:
+     * - baseUrl: the RewriteBase path (default '/')
+     * - checkTrailingSlash: redirect URIs without a trailing slash or a dot (default true)
+     * - rules: custom lines, see appendRules() (default [])
+     * - versionedFiles: map name_123.css to name.css (default true)
+     * - domainApps: a list of ['domain' => host, 'file' => front controller] (default [])
+     * - defaultController: the front controller of the other requests (default 'index.php')
+     * - mindWellKnown: passed on to the helpers, which do not use it at present (default false)
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         $config = array_merge([
@@ -55,6 +72,11 @@ class RoutingRewrite extends RewriteModule
         $this->addDefaultController($config['defaultController'], $config['mindWellKnown']);
     }
 
+    /**
+     * Redirect (301) the URIs that end neither with a slash nor hold a dot to the same URI plus "/".
+     *
+     * @param bool $mindWellKnown Not used at present.
+     */
     public function checkTrailingSlash(bool $mindWellKnown = false): self
     {
         $this->addRewriteCond('%{REQUEST_URI}', '!(/$|\.)');
@@ -69,6 +91,12 @@ class RoutingRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Add custom rewrite lines.
+     *
+     * @param array<string|array<string, mixed>> $redirects Each entry is a raw line rendered as is,
+     * or ['from' => pattern, 'to' => substitution, 'flags' => string[]] (flags default to ['R=301', 'L']).
+     */
     public function appendRules(array $redirects): self
     {
         if (!$redirects) {
@@ -87,6 +115,9 @@ class RoutingRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Rewrite versioned asset URLs (name_123.css) to the file itself (name.css).
+     */
     public function addVersionedFiles(): self
     {
         $this->addDirective(new Comment('Rewrite versioned files'));
@@ -95,6 +126,13 @@ class RoutingRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Route the requests to $domain that match no existing file or directory to $appFile.
+     *
+     * @param string $domain The exact host name.
+     * @param string $appFile The front controller path, relative to the RewriteBase.
+     * @param bool $mindWellKnown Not used at present.
+     */
     public function addDomainApp(string $domain, string $appFile, bool $mindWellKnown = false): self
     {
         $this->addDirective(new Comment('App ' . basename($appFile) . ' controller'));
@@ -109,6 +147,11 @@ class RoutingRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Route the requests that match no existing file or directory to the front controller.
+     *
+     * @param bool $mindWellKnown Not used at present.
+     */
     public function addDefaultController(string $controller = 'index.php', bool $mindWellKnown = false): self
     {
         $this->addDirective(new Comment('Default controller'));

@@ -134,10 +134,10 @@ class HtAccessTest extends TestCase
         $this->assertSame(
             "# Security Configuration\n"
                 . "ServerSignature Off\n"
-                . "Header set X-XSS-Protection \"1; mode=block\"\n"
+                . "Header always set X-XSS-Protection \"1; mode=block\"\n"
                 . "Header always append X-Frame-Options SAMEORIGIN\n"
-                . "Header set X-Content-Type-Options nosniff\n"
-                . "Header set Referrer-Policy \"strict-origin-when-cross-origin\"\n\n",
+                . "Header always set X-Content-Type-Options nosniff\n"
+                . "Header always set Referrer-Policy \"strict-origin-when-cross-origin\"\n\n",
             $htaccess->toString()
         );
     }

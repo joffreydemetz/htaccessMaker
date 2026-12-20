@@ -24,11 +24,17 @@ class RewriteEngine extends Directive
     protected string $name = 'RewriteEngine';
     protected string $status;
 
+    /**
+     * @param string $status "off" (any case) renders Off, anything else On.
+     */
     public function __construct(string $status = 'On')
     {
         $this->status = strtolower($status) === 'off' ? 'Off' : 'On';
     }
 
+    /**
+     * Render On or Off.
+     */
     protected function value(): string
     {
         return $this->status;

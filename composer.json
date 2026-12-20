@@ -20,10 +20,10 @@
     ],
     "require": {
         "php": ">=8.2",
-        "jdz/cspmaker": "^1.0"
+        "jdz/cspmaker": "^1.2"
     },
     "require-dev": {
-        "symfony/yaml": "^7.4",
+        "symfony/yaml": "^7.4.23",
         "jdz/data": "^2.0",
         "phpunit/phpunit": "^11.0"
     },

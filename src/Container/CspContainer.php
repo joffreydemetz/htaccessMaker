@@ -48,7 +48,15 @@ class CspContainer extends Container
     ];
 
     /**
-     * Process configuration to generate Content Security Policy headers
+     * Add the Content-Security-Policy header built from the baseline policy and the config.
+     *
+     * Config keys:
+     * - csp: directive => source(s) map; each entry replaces the baseline for that directive
+     * - integrations: third-party recipes, passed to CspBuilder::integrations()
+     * - useXContentSecurityPolicy: true renders the X-Content-Security-Policy header name instead
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
      */
     public function process(array $config = []): void
     {

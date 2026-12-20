@@ -25,6 +25,9 @@ class HtPasswd
 {
   protected array $users = [];
 
+  /**
+   * Render the .htpasswd file: one "name:hash" line per user.
+   */
   public function toString(): string
   {
     $str = '';
@@ -36,12 +39,20 @@ class HtPasswd
     return $str;
   }
 
-  public function addUser(string $name, string $password): self
+  /**
+   * @param bool $bcrypt true: a bcrypt hash ($2y$, read by Apache 2.4); false: APR1-MD5, read by every Apache
+   *
+   * @throws \InvalidArgumentException when the name is empty or holds a ":", a carriage return or a line feed
+   */
+  public function addUser(string $name, string $password, bool $bcrypt = false): self
   {
+    if ('' === $name || strpbrk($name, ":\r\n") !== false) {
+      throw new \InvalidArgumentException('A .htpasswd user name cannot be empty or contain ":", a carriage return or a line feed');
+    }
+
     $this->users[] = [
       'name' => $name,
-      // Use APR1-MD5 encryption for compatibility with Apache's htpasswd
-      'encryptedPassword' => $this->crypt_apr1_md5($password),
+      'encryptedPassword' => $bcrypt ? password_hash($password, PASSWORD_BCRYPT) : $this->crypt_apr1_md5($password),
     ];
     return $this;
   }
@@ -51,7 +62,12 @@ class HtPasswd
    */
   private function crypt_apr1_md5(string $plainpasswd): string
   {
-    $salt = substr(str_shuffle("abcdefghijklmnopqrstuvwxyz0123456789"), 0, 8);
+    // 8 characters drawn from the 64 of the APR1 alphabet, with a CSPRNG
+    $alphabet = './0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    $salt = '';
+    for ($i = 0; $i < 8; $i++) {
+      $salt .= $alphabet[random_int(0, 63)];
+    }
     $len = strlen($plainpasswd);
     $text = $plainpasswd . '$apr1$' . $salt;
     $bin = pack("H32", md5($plainpasswd . $salt . $plainpasswd));

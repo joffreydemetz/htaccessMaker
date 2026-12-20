@@ -10,7 +10,7 @@ I use this library to manage my clients htaccess files based on their needs and 
 - **⚡ Performance Optimized**: Compression, expiry headers, cookie-free static files
 - **🏗️ Modular Architecture**: Directives, containers and Apache-module wrappers that nest freely
 - **🔧 Flexible Configuration**: Array-based `process()` configuration or the fluent API
-- **📝 Type-Safe**: Full PHP type declarations and PHPDoc documentation
+- **📝 Documented**: PHPDoc on the public API (full type declarations and `strict_types` come with 2.0.0)
 
 ## Installation
 
@@ -20,8 +20,8 @@ composer require jdz/htaccessmaker
 
 ## Requirements
 
-- PHP 8.2 or higher
-- [`jdz/cspmaker`](https://jdz.joffreydemetz.com/cspmaker) ^1.0 — builds the Content Security Policy
+- PHP 8.2 or higher, tested on 8.2 to 8.6 (2.0.0 will require PHP 8.5: see [UPGRADE.md](UPGRADE.md))
+- [`jdz/cspmaker`](https://jdz.joffreydemetz.com/cspmaker) ^1.2 — builds the Content Security Policy
 
 ## Quick Start
 
@@ -77,7 +77,10 @@ config is merged over the class defaults (listed in the
 [Configuration Reference](#configuration-reference)).
 
 - A **non-empty** config enables the container. An empty `process()` call adds
-  nothing — pass `['enabled' => true]` to apply the defaults alone.
+  nothing — pass `['enabled' => true]` to apply the defaults alone. A module keeps
+  the line its constructor adds (`RewriteEngine On`, `ExpiresActive On`,
+  `SetOutputFilter DEFLATE`) unless the config says `['enabled' => false]`: then
+  it renders nothing at all.
 - `NegociationModule`, `RoutingRewrite` and `SecurityRewrite` are the
   exceptions: they always apply their defaults, so `process()` with no argument
   is enough.
@@ -122,16 +125,16 @@ echo $output;
 ### Main Classes (`JDZ\HtaccessMaker\`)
 
 - **`HtAccess`** - Main class for generating .htaccess files
-- **`HtPasswd`** - Generate .htpasswd files for basic authentication (APR1-MD5); only `name:hash` lines are written, never the clear-text password
+- **`HtPasswd`** - Generate .htpasswd files for basic authentication; only `name:hash` lines are written, never the clear-text password. APR1-MD5 by default, read by every Apache but fast to crack offline: `addUser($name, $password, true)` writes bcrypt, which Apache 2.4 reads. A name that is empty or contains `:` or a line break is refused
 - **`Container`** - Base class for grouping related directives
 - **`IfModule`** - Container wrapped in `<IfModule …>` (see above)
 - **`Directive`** - Base class for individual Apache directives
 - **`EmptyLine`** - A blank line in the output
-- **`Csp`** - *Deprecated* backward-compatible shim over `JDZ\CspMaker\Policy` (keeps `addToGroup()` / `merge($csp, $overwrite)`); use `jdz/cspmaker`'s `CspBuilder` / `Policy` directly
+- **`Csp`** - *Deprecated* (since 1.1.0, removed in 2.0.0) backward-compatible shim over `JDZ\CspMaker\Policy` (keeps `addToGroup()` / `merge($csp, $overwrite)`); use `jdz/cspmaker`'s `CspBuilder` / `Policy` directly
 
 ### Containers (`JDZ\HtaccessMaker\Container\`)
 
-- **`AntiXSS`** - X-XSS-Protection, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Strict-Transport-Security
+- **`AntiXSS`** - X-XSS-Protection, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Strict-Transport-Security, all sent with `always` (redirects and error pages carry them too)
 - **`CspContainer`** - Content-Security-Policy header, built with `jdz/cspmaker`
 - **`BrowserRender`** - Content-Style-Type / Content-Script-Type headers on PHP and HTML files
 - **`UaCompatible`** - X-UA-Compatible header, optionally unset on static files
@@ -255,11 +258,11 @@ Defaults in parentheses.
 
 | Class | `process()` keys |
 |---|---|
-| `AntiXSS` | `xssProtection` (`1; mode=block`), `frameOptions` (`SAMEORIGIN`), `contentTypeOptions` (`nosniff`), `refererPolicy` (`strict-origin-when-cross-origin`), `strictTransportSecurity` (empty = not sent) |
+| `AntiXSS` | `xssProtection` (`1; mode=block`), `frameOptions` (`SAMEORIGIN`), `contentTypeOptions` (`nosniff`), `refererPolicy` (`strict-origin-when-cross-origin`; the key keeps HTTP's `Referer` spelling, the method is `addReferrerPolicy()`), `strictTransportSecurity` (empty = not sent) |
 | `CspContainer` | `csp` (directive => sources), `integrations`, `useXContentSecurityPolicy` (`false`); default policy: `default`/`script`/`style`/`font`/`connect`/`child`/`media`/`object`/`manifest` `'self'`, `img` `'self' data:` |
 | `UaCompatible` | `browsers` (`IE=Edge`), `unsetOnStaticFiles` (`true`), `staticFilesExtensions` |
 | `PreventCookie` | `maxAge` (`31536000`), `removeCookies`, `setCacheControl`, `setVaryHeaders`, `setConnectionHeaders`, `disableETags` (all `true`); matches `css js png jpg jpeg gif ico svg woff woff2 ttf eot` files |
-| `MimeTypes` | `mimeTypes` (`['type' => '.ext']` or `[['type' => …, 'extensions' => […]]]`; empty = common web types), `includeCommonWeb`, `includeImages`, `includeDocuments` |
+| `MimeTypes` | `mimeTypes` (`['type' => '.ext']` or `[['type' => …, 'extensions' => […]]]`; empty = common web types, unless the config sets `includeCommonWeb` itself), `includeCommonWeb`, `includeImages`, `includeDocuments` |
 | `ErrorDocuments` | `errorDocuments` (`[404 => '/404.html']` or `[['code' => 404, 'url' => …]]`; default 404 → `/error-404.html`), `commonErrorPages` (base URL for 400–503 pages), `customErrors` |
 | `FilesMatch` | `pattern` |
 | `LimitExcept` | `authMethods` |
@@ -269,9 +272,9 @@ Defaults in parentheses.
 | `NegociationModule` | `multiViews` (`false`), `indexIgnore` (`*`), `customOptions` |
 | `ForceSecureRewrite` | `excludePaths` |
 | `RedirectWwwRewrite` | — (`['enabled' => true]`) |
-| `MaintenanceRewrite` | `allowedIps`, `maintenanceFile` (`/maintenance.html`), `defaultState` (`false`) |
+| `MaintenanceRewrite` | `allowedIps`, `maintenanceFile` (`/maintenance.html`, escaped in the conditions), `defaultState` (`false`) |
 | `RoutingRewrite` | `baseUrl` (`/`), `checkTrailingSlash` (`true`), `versionedFiles` (`true`), `domainApps` (`[['domain' => …, 'file' => …]]`), `rules` (raw strings or `['from', 'to', 'flags']`), `defaultController` (`index.php`) |
-| `SecurityRewrite` | `blockUrlAttacks`, `blockSqlInjection`, `blockShellInjection`, `blockMaliciousRequests` (all `true`), `blacklistHttpMethods` (`HEAD TRACE TRACK OPTIONS PUT DELETE`), `blacklistUserAgents`, `blacklistReferrers`, `blockAction` (`/index.php`), `blockFlags` (`R=403,L`) |
+| `SecurityRewrite` | `blockUrlAttacks`, `blockSqlInjection`, `blockShellInjection`, `blockMaliciousRequests` (all `true`), `blacklistHttpMethods` (`HEAD TRACE TRACK OPTIONS PUT DELETE`; blocking `HEAD` also blocks link checkers and uptime probes: pass your own list to allow it), `blacklistUserAgents`, `blacklistReferrers`, `blockAction` (`/index.php`), `blockFlags` (`R=403,L`) |
 | `BrowserRender` | — (`['enabled' => true]`) |
 
 ## API Reference
@@ -301,7 +304,7 @@ $container->toString(bool $showComments = true, int $indent = 0): string
 ### HtPasswd Methods
 
 ```php
-$htpasswd->addUser(string $name, string $password): self
+$htpasswd->addUser(string $name, string $password, bool $bcrypt = false): self
 $htpasswd->toString(): string
 ```
 
@@ -343,13 +346,7 @@ uses `symfony/yaml` and `jdz/data`, both dev dependencies):
 
 ## Changelog
 
-- **1.1.4** - `process(['enabled' => false])` renders nothing (an explicitly disabled module rendered its defaults); an `EmptyLine` inside a container renders as a blank line (it was dropped: the two `MaintenanceRewrite` sections were glued).
-- **1.1.3** - `SecurityRewrite::addRequestBlocking()` renders patterns Apache can compile (the malformed-URI one had its closing parenthesis escaped: a 500 on every request) and matches `..\` traversal; `addUserAgentBlocking()` no longer blocks every crawler (its OR chain ended on `(bot|crawler|spider|scraper)`) and always closes the chain with its rule; `RewriteModule::addMaintenanceMode()` redirects off the maintenance page (`R=301`) instead of an internal rewrite.
-
-- **1.1.1** - `jdz/cspmaker` is resolved from Packagist (no local path repository).
-- **1.1.0** - CSP building moved to `jdz/cspmaker` (new dependency): `CspContainer` builds through `CspBuilder` and accepts `integrations`; `Csp` becomes a deprecated shim over `JDZ\CspMaker\Policy`.
-- **1.0.9** - Fixed malformed `Header` / `ExpiresModule` output that made Apache answer 500: `Header::withVary()` is a no-op, `setCondition()` emits `env=…`, `PreventCookie` appends real `Vary` headers, `ExpiresModule` is always wrapped in its `<IfModule>`.
-- **1.0.8** - `FilesMatch` / `LimitExcept` show comments by default.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
 
 ## License
 

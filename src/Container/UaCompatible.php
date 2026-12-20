@@ -44,6 +44,17 @@ class UaCompatible extends Container
         ],
     ];
 
+    /**
+     * Add the X-UA-Compatible header, and unset it again for static files.
+     *
+     * Config keys:
+     * - browsers: the header value (default 'IE=Edge'); empty skips the header
+     * - unsetOnStaticFiles: add a <FilesMatch> block that unsets the header (default true)
+     * - staticFilesExtensions: the extensions of that block, as regex fragments (e.g. 'jpe?g')
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {

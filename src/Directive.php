@@ -22,18 +22,30 @@ class Directive
     protected string $name = '';
     protected bool $forceComment = false;
 
+    /**
+     * Set the directive name, the first word of the rendered line.
+     */
     public function setName(string $name = ''): self
     {
         $this->name = $name;
         return $this;
     }
 
+    /**
+     * Render the directive as a "# " comment line (it is then kept even when comments are off).
+     */
     public function setForceComment(bool $forceComment = true): self
     {
         $this->forceComment = $forceComment;
         return $this;
     }
 
+    /**
+     * Render the "Name value" line, indented by two spaces per level and prefixed
+     * with "# " when the comment is forced.
+     *
+     * @return string The line, or '' when both the name and the value are empty.
+     */
     public function toString(bool $showComments = true, int $indent = 0): string
     {
         $value = $this->value();
@@ -51,6 +63,9 @@ class Directive
         return $indentStr . $this->name . ' ' . $value;
     }
 
+    /**
+     * The arguments of the directive, rendered after its name ('' in this base class).
+     */
     protected function value(): string
     {
         return '';

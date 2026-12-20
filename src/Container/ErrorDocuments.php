@@ -33,7 +33,7 @@ class ErrorDocuments extends Container
 
     /**
      * Process configuration array to generate error document directives
-     * 
+     *
      * Expected configuration format:
      * [
      *   'errorDocuments' => [
@@ -46,8 +46,11 @@ class ErrorDocuments extends Container
      *     500 => '/custom-500.html'
      *   ]
      * ]
-     * 
-     * @param array $config Configuration array
+     *
+     * errorDocuments also accepts the code => url form, and defaults to a 404 => /error-404.html entry.
+     * The "enabled" key works as described in Container::parseConfig().
+     *
+     * @param array<string, mixed> $config Configuration array
      */
     public function process(array $config = []): void
     {
@@ -101,6 +104,8 @@ class ErrorDocuments extends Container
 
     /**
      * Add multiple error document mappings
+     *
+     * @param array<array{code: int|string, url: string}> $errorDocuments
      */
     public function addErrorDocuments(array $errorDocuments): self
     {

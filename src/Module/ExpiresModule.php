@@ -34,6 +34,9 @@ class ExpiresModule extends IfModule
         'useCommonRules' => true,
     ];
 
+    /**
+     * Create the <IfModule mod_expires.c> block (its tag always rendered), starting with "ExpiresActive On".
+     */
     public function __construct()
     {
         parent::__construct('mod_expires.c');
@@ -43,6 +46,15 @@ class ExpiresModule extends IfModule
 
     /**
      * Process configuration to generate expires directives
+     *
+     * Config keys:
+     * - defaultExpiry: the ExpiresDefault rule, e.g. 'access plus 2 days' (default null)
+     * - cacheRules: ExpiresByType rules, a list of ['mimeType' => ..., 'expiry' => ...] (default [])
+     * - useCommonRules: when cacheRules is empty, add the common rules and, without
+     *   defaultExpiry, ExpiresDefault "access plus 2 days" (default true)
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
      */
     public function process(array $config = []): void
     {
@@ -91,6 +103,8 @@ class ExpiresModule extends IfModule
 
     /**
      * Add multiple expiry rules from array
+     *
+     * @param array<array{mimeType: string, expiry: string}> $rules
      */
     public function addExpiryRules(array $rules): self
     {

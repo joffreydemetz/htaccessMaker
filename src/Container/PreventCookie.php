@@ -35,11 +35,29 @@ class PreventCookie extends FilesMatch
         'setVaryHeaders' => true,
     ];
 
+    /**
+     * Add the cookie, cache and ETag headers the config asks for, inside the
+     * <FilesMatch> block of the static file extensions.
+     *
+     * Config keys:
+     * - removeCookies: unset the Cookie and Set-Cookie headers (default true)
+     * - setCacheControl: set "Cache-Control: public, max-age=maxAge" (default true)
+     * - maxAge: the max-age in seconds (default 31536000, one year)
+     * - setVaryHeaders: append Accept-Encoding and User-Agent to Vary (default true)
+     * - setConnectionHeaders: append the Connection and Keep-Alive headers (default true)
+     * - disableETags: render "FileETag None" (default true)
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {
             return;
         }
+
+        // the pattern of the config, or the static files one (FilesMatch::parseConfig() fills it)
+        $this->pattern = $config['pattern'];
 
         // Remove cookies
         if ($config['removeCookies']) {
@@ -100,6 +118,8 @@ class PreventCookie extends FilesMatch
 
     /**
      * Set Vary headers for proper caching behavior
+     *
+     * @param string[] $headers Header names, each appended to Vary.
      */
     public function setVaryHeaders(array $headers): self
     {
@@ -114,6 +134,8 @@ class PreventCookie extends FilesMatch
 
     /**
      * Set connection headers for persistent connections
+     *
+     * @param array<string, string> $headers Header name => value, each rendered as "Header append".
      */
     public function setConnectionHeaders(array $headers): self
     {

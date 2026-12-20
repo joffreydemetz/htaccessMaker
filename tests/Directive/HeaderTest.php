@@ -22,6 +22,8 @@ class HeaderTest extends TestCase
             'set by default, single word left unquoted' => [new Header('X-Frame-Options', 'DENY'), 'Header set X-Frame-Options DENY'],
             'append, hyphenated value quoted' => [new Header('Cache-Control', 'no-cache', 'append'), 'Header append Cache-Control "no-cache"'],
             'unset drops the value' => [new Header('Server', 'Apache', 'unset'), 'Header unset Server'],
+            // 1.2.0: an embedded double quote is escaped (it ended the value: Apache refused the directive)
+            'embedded double quotes escaped' => [new Header('Content-Disposition', 'attachment; filename="a b.pdf"'), 'Header set Content-Disposition "attachment; filename=\"a b.pdf\""'],
             'always' => [(new Header('X-Content-Type-Options', 'nosniff'))->withAlways(), 'Header always set X-Content-Type-Options nosniff'],
             'withVary() adds no token (1.0.9 regression)' => [(new Header('Cache-Control', '"gzip"', 'append'))->withVary(), 'Header append Cache-Control "gzip"'],
             'bare condition wrapped as env=' => [(new Header('Vary', 'Accept-Encoding', 'append'))->setCondition('!dont-vary'), 'Header append Vary "Accept-Encoding" env=!dont-vary'],

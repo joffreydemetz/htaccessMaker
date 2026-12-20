@@ -23,6 +23,24 @@ use JDZ\HtaccessMaker\Directive\Comment;
  */
 class SecurityRewrite extends RewriteModule
 {
+    /**
+     * Add the blocking rewrites the config asks for.
+     *
+     * This module has no "enabled" key: every call adds its directives.
+     *
+     * Config keys:
+     * - blockUrlAttacks: base64_encode, <script>, GLOBALS and _REQUEST in the query string (default true)
+     * - blockSqlInjection: SQL keywords and loopback hosts in the query string (default true)
+     * - blockShellInjection: shell, backdoor and command names in the URI (default true)
+     * - blacklistHttpMethods: methods to block (default HEAD, TRACE, TRACK, OPTIONS, PUT, DELETE)
+     * - blacklistUserAgents: User-Agent regexes to block, empty agents included (default []: none)
+     * - blacklistReferrers: Referer regexes to block, with the spam list (default []: none)
+     * - blockMaliciousRequests: line breaks, traversal and null bytes in the request (default true)
+     * - blockAction: the substitution of the blocking rules (default '/index.php')
+     * - blockFlags: the flags of the blocking rules (default ['R=403', 'L'])
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         $config = array_merge([
@@ -67,6 +85,12 @@ class SecurityRewrite extends RewriteModule
         }
     }
 
+    /**
+     * Block the query strings that hold base64_encode(...), a <script> tag, or set GLOBALS or _REQUEST.
+     *
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addUrlAttackBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
     {
         //$this->addDirective(new Comment('Block URL attacks'));
@@ -96,6 +120,12 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the query strings that look like SQL injection or name a loopback host.
+     *
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addSqlInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block SQL injection attacks'));
@@ -115,6 +145,12 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the URIs that name known web shells, backdoors or system commands.
+     *
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addShellInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block shell injection and file upload attacks'));
@@ -137,6 +173,13 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the requests made with the listed HTTP methods (case-insensitive).
+     *
+     * @param string[] $blockedMethods
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addHttpMethodBlocking(array $blockedMethods = ['HEAD', 'TRACE', 'TRACK'], string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block dangerous HTTP methods'));
@@ -150,6 +193,13 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the referrers that hold illegal characters, match one of the regexes, or are known spam sites.
+     *
+     * @param string[] $blockedReferrers Referer regexes (case-insensitive).
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addReferrerBlocking(array $blockedReferrers = [], string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block malicious referrers'));
@@ -171,6 +221,12 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the requests that hold line breaks, malformed URI starts, directory traversal or null and control bytes.
+     *
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addRequestBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block malicious request patterns'));
@@ -194,6 +250,14 @@ class SecurityRewrite extends RewriteModule
         return $this;
     }
 
+    /**
+     * Block the user agents that hold illegal characters or match one of the regexes (case-insensitive).
+     *
+     * @param string[] $blockedAgents User-Agent regexes.
+     * @param bool $blockEmpty Also block the requests without a User-Agent.
+     * @param string $blockAction The substitution of the blocking rule.
+     * @param string[] $flags The flags of the blocking rule.
+     */
     public function addUserAgentBlocking(array $blockedAgents = [], bool $blockEmpty = true, string $blockAction = 'index.php', array $flags = ['F']): self
     {
         $this->addDirective(new Comment('Block malicious user agents'));

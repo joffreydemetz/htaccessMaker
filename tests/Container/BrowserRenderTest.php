@@ -21,7 +21,7 @@ class BrowserRenderTest extends BaseContainerTest
 
         // the nested FilesMatch keeps its own trailing blank line
         $this->assertSame(implode("\n", [
-            '<FilesMatch ".(php|html)$">',
+            '<FilesMatch "\.(php|html)$">', // 1.2.0: the dot is escaped
             '  Header set Content-Style-Type "text/css"',
             '  Header set Content-Script-Type "text/javascript"',
             '</FilesMatch>',

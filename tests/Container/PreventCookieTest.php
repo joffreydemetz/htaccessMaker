@@ -51,4 +51,13 @@ class PreventCookieTest extends BaseContainerTest
             ],
         ];
     }
+
+    /** 1.2.0: the pattern key is read (the static files pattern was always used) */
+    public function testThePatternKeyIsRead(): void
+    {
+        $container = new PreventCookie();
+        $container->process(['pattern' => '\.(css|js)$', 'setVaryHeaders' => false]);
+
+        $this->assertStringStartsWith('<FilesMatch "\.(css|js)$">', $container->toString());
+    }
 }

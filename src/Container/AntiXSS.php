@@ -30,7 +30,17 @@ class AntiXSS extends Container
     ];
 
     /**
-     * Process configuration to generate anti-XSS security headers
+     * Add the anti-XSS security headers (each one "Header always ...") the config asks for.
+     *
+     * Config keys (an empty value skips the header):
+     * - xssProtection: X-XSS-Protection value (default '1; mode=block')
+     * - frameOptions: X-Frame-Options value (default 'SAMEORIGIN')
+     * - contentTypeOptions: X-Content-Type-Options value (default 'nosniff')
+     * - refererPolicy: Referrer-Policy value (default 'strict-origin-when-cross-origin')
+     * - strictTransportSecurity: Strict-Transport-Security value (default '': no header)
+     * - enabled: see Container::parseConfig()
+     *
+     * @param array<string, mixed> $config
      */
     public function process(array $config = []): void
     {
@@ -60,7 +70,7 @@ class AntiXSS extends Container
      */
     public function addXssProtection(string $value = '1; mode=block'): self
     {
-        $this->addDirective(new Header('X-XSS-Protection', $value));
+        $this->addDirective((new Header('X-XSS-Protection', $value))->withAlways());
         return $this;
     }
 
@@ -80,7 +90,7 @@ class AntiXSS extends Container
      */
     public function addContentTypeOptions(string $value = 'nosniff'): self
     {
-        $this->addDirective(new Header('X-Content-Type-Options', $value));
+        $this->addDirective((new Header('X-Content-Type-Options', $value))->withAlways());
         return $this;
     }
 
@@ -89,7 +99,7 @@ class AntiXSS extends Container
      */
     public function addReferrerPolicy(string $value = 'strict-origin-when-cross-origin'): self
     {
-        $this->addDirective(new Header('Referrer-Policy', $value, 'set', true));
+        $this->addDirective((new Header('Referrer-Policy', $value, 'set'))->withAlways());
         return $this;
     }
 

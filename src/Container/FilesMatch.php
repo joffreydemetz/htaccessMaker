@@ -28,6 +28,9 @@ class FilesMatch extends Container
         'pattern' => '',
     ];
 
+    /**
+     * Render the <FilesMatch "pattern"> block, or '' while no pattern is set.
+     */
     public function toString(bool $showComments = true, int $indent = 0): string
     {
         if (!$this->pattern) {
@@ -37,6 +40,14 @@ class FilesMatch extends Container
         return parent::toString($showComments, $indent);
     }
 
+    /**
+     * Merge the config like Container::parseConfig(), keeping the current pattern when the
+     * config gives none.
+     *
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>|false false when the config is empty, when the block is off
+     * (the pattern is then cleared) or when there is no pattern.
+     */
     protected function parseConfig(array $config): array|false
     {
         if (!$config) {
@@ -65,6 +76,17 @@ class FilesMatch extends Container
         return $config;
     }
 
+    /**
+     * Set the pattern of the block.
+     *
+     * Config keys:
+     * - pattern: the regex of the <FilesMatch> tag, e.g. '\.(css|js)$'
+     * - enabled: see Container::parseConfig()
+     *
+     * An empty config changes nothing; 'enabled' => false clears the pattern, so the block renders nothing.
+     *
+     * @param array<string, mixed> $config
+     */
     public function process(array $config = []): void
     {
         if (false === ($config = $this->parseConfig($config))) {
@@ -74,6 +96,9 @@ class FilesMatch extends Container
         $this->pattern = $config['pattern'];
     }
 
+    /**
+     * The pattern in double quotes, rendered inside the opening <FilesMatch> tag.
+     */
     protected function attributes(): string
     {
         return ' "' . $this->pattern . '"';

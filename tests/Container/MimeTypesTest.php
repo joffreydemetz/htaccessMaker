@@ -27,13 +27,25 @@ class MimeTypesTest extends BaseContainerTest
     public static function processCases(): array
     {
         return [
+            // 1.2.0: includeCommonWeb => false is honoured (the common types were added whenever mimeTypes was empty)
+            'images only' => [['includeCommonWeb' => false, 'includeImages' => true], implode("\n", [
+                'AddType image/jpeg .jpg .jpeg',
+                'AddType image/png .png',
+                'AddType image/gif .gif',
+                'AddType image/webp .webp',
+                'AddType image/avif .avif',
+                'AddType image/bmp .bmp',
+                'AddType image/tiff .tiff .tif',
+                'AddType image/x-icon .ico',
+                '',
+                '',
+            ])],
+            // 1.2.0: one type per extension (.js and .xml had two: the last AddType won)
             'enabled alone: the common web types' => [['enabled' => true], implode("\n", [
                 'AddType text/css .css',
                 'AddType text/javascript .js',
-                'AddType application/javascript .js',
                 'AddType application/json .json',
                 'AddType application/xml .xml',
-                'AddType text/xml .xml',
                 'AddType image/svg+xml .svg .svgz',
                 'AddType image/x-icon .ico',
                 'AddType text/plain .txt',

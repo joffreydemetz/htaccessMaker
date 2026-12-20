@@ -48,6 +48,8 @@ class CspTest extends TestCase
         $csp = new Csp(['default' => ['self']]);
         $csp->merge(['default' => ['unsafe-inline'], 'script' => ['self']]);
 
+        // jdz/cspmaker >= 1.2 seeds script-src with 'self' but never copies 'unsafe-inline'
+
         $this->assertSame("default-src 'self' 'unsafe-inline'; script-src 'self';", (string) $csp);
     }
 
@@ -64,7 +66,8 @@ class CspTest extends TestCase
         $csp = new Csp();
         $csp->merge(['default' => 'self', 'img' => 'data']);
 
-        $this->assertSame("default-src 'self'; img-src data:;", (string) $csp);
+        // a fetch directive created on the fly starts from default-src's sources (jdz/cspmaker)
+        $this->assertSame("default-src 'self'; img-src 'self' data:;", (string) $csp);
     }
 
     public function testSpecialValueNormalization(): void

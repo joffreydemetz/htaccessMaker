@@ -27,11 +27,12 @@ class AntiXSSTest extends BaseContainerTest
     public static function processCases(): array
     {
         return [
+            // 1.2.0: every header is `always`, so redirects and error pages carry it too
             'defaults, no HSTS' => [['enabled' => true], implode("\n", [
-                'Header set X-XSS-Protection "1; mode=block"',
+                'Header always set X-XSS-Protection "1; mode=block"',
                 'Header always append X-Frame-Options SAMEORIGIN',
-                'Header set X-Content-Type-Options nosniff',
-                'Header set Referrer-Policy "strict-origin-when-cross-origin"',
+                'Header always set X-Content-Type-Options nosniff',
+                'Header always set Referrer-Policy "strict-origin-when-cross-origin"',
                 '',
                 '',
             ])],
@@ -40,11 +41,11 @@ class AntiXSSTest extends BaseContainerTest
                 'refererPolicy' => 'no-referrer',
                 'strictTransportSecurity' => 'max-age=31536000; includeSubDomains',
             ], implode("\n", [
-                'Header set X-XSS-Protection "1; mode=block"',
+                'Header always set X-XSS-Protection "1; mode=block"',
                 'Header always append X-Frame-Options DENY',
-                'Header set X-Content-Type-Options nosniff',
+                'Header always set X-Content-Type-Options nosniff',
                 'Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
-                'Header set Referrer-Policy "no-referrer"',
+                'Header always set Referrer-Policy "no-referrer"',
                 '',
                 '',
             ])],
