@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
@@ -101,7 +103,7 @@ class MimeTypes extends Container
      *
      * @param string[] $extensions File extensions, with their leading dot.
      */
-    public function addMimeType(string $mimeType, array $extensions): self
+    public function addMimeType(string $mimeType, array $extensions): static
     {
         if ($mimeType && $extensions) {
             $this->addDirective(new AddType($mimeType . ' ' . implode(' ', $extensions)));
@@ -115,7 +117,7 @@ class MimeTypes extends Container
      * @param array<mixed> $mimeTypes Either type => extension(s) (a string or a list),
      * or a list of ['type' => string, 'extensions' => string[]].
      */
-    public function addMimeTypes(array $mimeTypes): self
+    public function addMimeTypes(array $mimeTypes): static
     {
         foreach ($mimeTypes as $key => $value) {
             // Handle both formats:
@@ -136,7 +138,7 @@ class MimeTypes extends Container
     /**
      * Add common web MIME types
      */
-    public function addCommonWebTypes(): self
+    public function addCommonWebTypes(): static
     {
         $commonTypes = [
             ['type' => 'text/css', 'extensions' => ['.css']],
@@ -159,7 +161,7 @@ class MimeTypes extends Container
     /**
      * Add common image MIME types
      */
-    public function addImageTypes(): self
+    public function addImageTypes(): static
     {
         $imageTypes = [
             ['type' => 'image/jpeg', 'extensions' => ['.jpg', '.jpeg']],
@@ -178,7 +180,7 @@ class MimeTypes extends Container
     /**
      * Add common document MIME types
      */
-    public function addDocumentTypes(): self
+    public function addDocumentTypes(): static
     {
         $documentTypes = [
             ['type' => 'application/pdf', 'extensions' => ['.pdf']],

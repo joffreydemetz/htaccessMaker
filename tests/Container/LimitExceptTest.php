@@ -41,4 +41,13 @@ class LimitExceptTest extends BaseContainerTest
 
         $this->assertSame('', $container->toString());
     }
+
+    public function testSwitchedOffRendersNothing(): void
+    {
+        $container = new LimitExcept();
+        $container->process(['authMethods' => ['GET'], 'enabled' => false]);
+        $container->addDirective('Require valid-user');
+
+        $this->assertSame('', $container->toString());
+    }
 }

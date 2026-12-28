@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker\Module;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Module\RewriteModule;
+namespace JDZ\HtaccessMaker\Module;
 
 /**
  * ForceSecureRewrite

@@ -7,10 +7,10 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
-use JDZ\HtaccessMaker\Module\RewriteModule;
-use JDZ\HtaccessMaker\Directive\Comment;
 use JDZ\HtaccessMaker\EmptyLine;
 
 /**
@@ -50,7 +50,6 @@ class MaintenanceRewrite extends RewriteModule
 
         // Add maintenance ON section (commented if disabled)
         $onComment = $config['defaultState'] ? '' : '# ';
-        //$this->addDirective(new Comment('Maintenance ON'));
 
         // Add IP exclusions
         foreach ($config['allowedIps'] as $ip) {
@@ -67,7 +66,6 @@ class MaintenanceRewrite extends RewriteModule
 
         // Add maintenance OFF section (commented if enabled)
         $offComment = $config['defaultState'] ? '# ' : '';
-        //$this->addDirective(new Comment('Maintenance OFF'));
         $this->addDirective($offComment . 'RewriteCond %{REQUEST_URI} ^' . $pagePattern . '$');
         $this->addDirective($offComment . 'RewriteRule ^ https://%{HTTP_HOST}/ [L,R=301]');
     }

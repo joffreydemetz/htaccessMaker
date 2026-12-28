@@ -7,11 +7,12 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
 use JDZ\HtaccessMaker\Directive\ErrorDocument;
-use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * Container for managing custom error documents
@@ -95,10 +96,18 @@ class ErrorDocuments extends Container
 
     /**
      * Add a single error document mapping
+     *
+     * @param int|string $code The HTTP status code; a string of digits is read as a number.
+     *
+     * @throws \InvalidArgumentException when the code is not a number
      */
-    public function addErrorDocument(int|string $code, string $url): self
+    public function addErrorDocument(int|string $code, string $url): static
     {
-        $this->addDirective(new ErrorDocument($code, $url));
+        if (is_string($code) && !ctype_digit($code)) {
+            throw new \InvalidArgumentException('Not an HTTP status code: ' . $code);
+        }
+
+        $this->addDirective(new ErrorDocument((int) $code, $url));
         return $this;
     }
 
@@ -107,7 +116,7 @@ class ErrorDocuments extends Container
      *
      * @param array<array{code: int|string, url: string}> $errorDocuments
      */
-    public function addErrorDocuments(array $errorDocuments): self
+    public function addErrorDocuments(array $errorDocuments): static
     {
         foreach ($errorDocuments as $errorDocument) {
             $this->addErrorDocument($errorDocument['code'], $errorDocument['url']);
@@ -118,7 +127,7 @@ class ErrorDocuments extends Container
     /**
      * Add common error document mappings
      */
-    public function addCommonErrorPages(string $baseUrl = '/errors'): self
+    public function addCommonErrorPages(string $baseUrl = '/errors'): static
     {
         $commonErrors = [
             400 => 'bad-request.html',

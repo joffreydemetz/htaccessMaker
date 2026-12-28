@@ -25,15 +25,23 @@ class HeaderTest extends TestCase
             // 1.2.0: an embedded double quote is escaped (it ended the value: Apache refused the directive)
             'embedded double quotes escaped' => [new Header('Content-Disposition', 'attachment; filename="a b.pdf"'), 'Header set Content-Disposition "attachment; filename=\"a b.pdf\""'],
             'always' => [(new Header('X-Content-Type-Options', 'nosniff'))->withAlways(), 'Header always set X-Content-Type-Options nosniff'],
-            'withVary() adds no token (1.0.9 regression)' => [(new Header('Cache-Control', '"gzip"', 'append'))->withVary(), 'Header append Cache-Control "gzip"'],
             'bare condition wrapped as env=' => [(new Header('Vary', 'Accept-Encoding', 'append'))->setCondition('!dont-vary'), 'Header append Vary "Accept-Encoding" env=!dont-vary'],
             'env= condition kept as is' => [(new Header('Vary', 'Accept-Encoding', 'append'))->setCondition('env=!dont-vary'), 'Header append Vary "Accept-Encoding" env=!dont-vary'],
             'expr= condition kept as is' => [(new Header('X-Test', 'value'))->setCondition('expr=%{REQUEST_URI} =~ /foo/'), 'Header set X-Test value expr=%{REQUEST_URI} =~ /foo/'],
             'empty condition adds nothing' => [(new Header('X-Test', 'value'))->setCondition(''), 'Header set X-Test value'],
-            'always, quoted value, then condition' => [(new Header('Strict-Transport-Security', 'max-age=31536000'))->withAlways()->withVary()->setCondition('!dont-vary'), 'Header always set Strict-Transport-Security "max-age=31536000" env=!dont-vary'],
+            'always, quoted value, then condition' => [(new Header('Strict-Transport-Security', 'max-age=31536000'))->withAlways()->setCondition('!dont-vary'), 'Header always set Strict-Transport-Security "max-age=31536000" env=!dont-vary'],
             'empty value quoted' => [new Header('X-Generator', ''), 'Header set X-Generator ""'],
             'already quoted value kept' => [new Header('X-Test', '"a b"'), 'Header set X-Test "a b"'],
             'forced comment' => [(new Header('X-Powered-By', 'MyApp/1.0'))->setForceComment(), '# Header set X-Powered-By "MyApp/1.0"'],
         ];
+    }
+
+    /** 2.0.0: rendering an unset header no longer changes the directive */
+    public function testRenderingTwiceGivesTheSameLine(): void
+    {
+        $header = new Header('X-Powered-By', 'PHP', 'unset');
+
+        $this->assertSame('Header unset X-Powered-By', $header->toString());
+        $this->assertEquals(new Header('X-Powered-By', 'PHP', 'unset'), $header);
     }
 }

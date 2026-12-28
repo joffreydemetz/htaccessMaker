@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker\Directive;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Directive\ValueDirective;
+namespace JDZ\HtaccessMaker\Directive;
 
 /**
  * AddType directive for specifying MIME types in .htaccess files.

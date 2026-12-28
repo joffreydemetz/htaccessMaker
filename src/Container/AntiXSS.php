@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
@@ -68,7 +70,7 @@ class AntiXSS extends Container
     /**
      * Add X-XSS-Protection header
      */
-    public function addXssProtection(string $value = '1; mode=block'): self
+    public function addXssProtection(string $value = '1; mode=block'): static
     {
         $this->addDirective((new Header('X-XSS-Protection', $value))->withAlways());
         return $this;
@@ -77,7 +79,7 @@ class AntiXSS extends Container
     /**
      * Add X-Frame-Options header
      */
-    public function addFrameOptions(string $value = 'SAMEORIGIN', string $action = 'append'): self
+    public function addFrameOptions(string $value = 'SAMEORIGIN', string $action = 'append'): static
     {
         $h = new Header('X-Frame-Options', $value, $action);
         $h->withAlways();
@@ -88,7 +90,7 @@ class AntiXSS extends Container
     /**
      * Add X-Content-Type-Options header
      */
-    public function addContentTypeOptions(string $value = 'nosniff'): self
+    public function addContentTypeOptions(string $value = 'nosniff'): static
     {
         $this->addDirective((new Header('X-Content-Type-Options', $value))->withAlways());
         return $this;
@@ -97,7 +99,7 @@ class AntiXSS extends Container
     /**
      * Add Referrer-Policy header
      */
-    public function addReferrerPolicy(string $value = 'strict-origin-when-cross-origin'): self
+    public function addReferrerPolicy(string $value = 'strict-origin-when-cross-origin'): static
     {
         $this->addDirective((new Header('Referrer-Policy', $value, 'set'))->withAlways());
         return $this;
@@ -106,7 +108,7 @@ class AntiXSS extends Container
     /**
      * Add Strict-Transport-Security header
      */
-    public function addStrictTransportSecurity(string $value = ''): self
+    public function addStrictTransportSecurity(string $value = ''): static
     {
         if ($value) {
             $quotedValue = (preg_match('/[\s;=]/', $value)) ? '"' . $value . '"' : $value;

@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
 use JDZ\HtaccessMaker\IfModule;
@@ -73,7 +75,7 @@ class NegociationModule extends IfModule
     /**
      * Disable MultiViews option
      */
-    public function disableMultiViews(): self
+    public function disableMultiViews(): static
     {
         $this->addDirective(new Options(['-MultiViews']));
         return $this;
@@ -82,7 +84,7 @@ class NegociationModule extends IfModule
     /**
      * Enable MultiViews option
      */
-    public function enableMultiViews(): self
+    public function enableMultiViews(): static
     {
         $this->addDirective(new Options(['+MultiViews']));
         return $this;
@@ -91,7 +93,7 @@ class NegociationModule extends IfModule
     /**
      * Add index ignore directive
      */
-    public function addIndexIgnore(string $pattern = '*'): self
+    public function addIndexIgnore(string $pattern = '*'): static
     {
         $this->addDirective(new IndexIgnore($pattern));
         return $this;

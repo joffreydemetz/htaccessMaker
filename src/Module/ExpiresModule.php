@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
 use JDZ\HtaccessMaker\Directive\ExpiresDefault;
@@ -86,7 +88,7 @@ class ExpiresModule extends IfModule
     /**
      * Add default expiry time for all files
      */
-    public function addDefaultExpiry(string $expiry): self
+    public function addDefaultExpiry(string $expiry): static
     {
         $this->addDirective(new ExpiresDefault($expiry));
         return $this;
@@ -95,7 +97,7 @@ class ExpiresModule extends IfModule
     /**
      * Add expiry rule for specific MIME type
      */
-    public function addExpiryByType(string $mimeType, string $expiry): self
+    public function addExpiryByType(string $mimeType, string $expiry): static
     {
         $this->addDirective(new ExpiresByType($mimeType, $expiry));
         return $this;
@@ -106,7 +108,7 @@ class ExpiresModule extends IfModule
      *
      * @param array<array{mimeType: string, expiry: string}> $rules
      */
-    public function addExpiryRules(array $rules): self
+    public function addExpiryRules(array $rules): static
     {
         foreach ($rules as $rule) {
             $this->addExpiryByType($rule['mimeType'], $rule['expiry']);
@@ -118,7 +120,7 @@ class ExpiresModule extends IfModule
      * Add common expiry rules for web assets
      * Sets standard caching times for CSS, JS, images, fonts, etc.
      */
-    public function addCommonRules(): self
+    public function addCommonRules(): static
     {
         $commonRules = [
             ['mimeType' => 'image/jpg', 'expiry' => 'access plus 1 month'],

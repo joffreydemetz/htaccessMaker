@@ -53,4 +53,21 @@ class ErrorDocumentsTest extends BaseContainerTest
             ],
         ];
     }
+
+    /** a code read from YAML may be a quoted string */
+    public function testACodeGivenAsAStringOfDigits(): void
+    {
+        $container = new ErrorDocuments();
+        $container->process(['errorDocuments' => [['code' => '404', 'url' => '/404.html']], 'customErrors' => ['500' => '/500.html']]);
+
+        $this->assertSame("ErrorDocument 404 /404.html\nErrorDocument 500 /500.html\n\n", $container->toString());
+    }
+
+    public function testACodeThatIsNotANumberIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Not an HTTP status code: not-found');
+
+        (new ErrorDocuments())->addErrorDocument('not-found', '/404.html');
+    }
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0 — 2026-12-28
+
+Requires PHP 8.5 (tested on 8.5 and 8.6) and `jdz/cspmaker ^2.0`. Read [UPGRADE.md](UPGRADE.md) before moving from 1.x. The files rendered from the same config do not change, except where `SecurityRewrite` is left to its defaults.
+
+- **`SecurityRewrite` defaults**: `blockSqlInjection` and `blockShellInjection` are off, and `blacklistHttpMethods` is `TRACE TRACK PUT DELETE`. The two rules match plain substrings, so they blocked `?sort=created`, `?q=selection` or `/upcoming-events`; `HEAD` and `OPTIONS` are what uptime probes and CORS preflights send. A config that sets these keys renders the same rules as before.
+- `HtPasswd`: a bcrypt hash has a cost of 8. Apache checks the password on every request, and PHP's own default (12 since PHP 8.4) takes about 230 ms each time. APR1-MD5 stays the default.
+- `Csp` and `Header::withVary()`, deprecated in 1.2.0, are removed.
+- The `mindWellKnown` parameters of `RoutingRewrite`, which did nothing, are removed.
+- `ErrorDocuments` reads a status code given as a string of digits (a quoted YAML value) and refuses one that is not a number.
+- Every file declares `strict_types`, the fluent methods return `static`, and rendering a directive no longer changes it.
+
 ## 1.2.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.

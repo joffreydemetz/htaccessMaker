@@ -7,11 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Container;
-use JDZ\HtaccessMaker\Directive;
-use JDZ\HtaccessMaker\EmptyLine;
+namespace JDZ\HtaccessMaker;
 
 /**
  * HtAccess
@@ -63,7 +61,7 @@ class HtAccess
     /**
      * Keep (true) or drop (false) the comment lines in the output.
      */
-    public function withComments(bool $showComments = true): self
+    public function withComments(bool $showComments = true): static
     {
         $this->showComments = $showComments;
         return $this;
@@ -72,7 +70,7 @@ class HtAccess
     /**
      * Wrap each container in its <IfModule> block (or not) when the file is rendered.
      */
-    public function withApacheCompatibility(bool $ensure = true): self
+    public function withApacheCompatibility(bool $ensure = true): static
     {
         $this->ensureApacheCompatibility = $ensure;
         return $this;
@@ -81,7 +79,7 @@ class HtAccess
     /**
      * Append a directive, a container or a raw line (rendered as is) to the file.
      */
-    public function addDirective(Directive|Container|string $directive): self
+    public function addDirective(Directive|Container|string $directive): static
     {
         $this->directives[] = $directive;
         return $this;

@@ -7,9 +7,10 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
-use JDZ\HtaccessMaker\Module\RewriteModule;
 use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
@@ -34,7 +35,6 @@ class RoutingRewrite extends RewriteModule
      * - versionedFiles: map name_123.css to name.css (default true)
      * - domainApps: a list of ['domain' => host, 'file' => front controller] (default [])
      * - defaultController: the front controller of the other requests (default 'index.php')
-     * - mindWellKnown: passed on to the helpers, which do not use it at present (default false)
      *
      * @param array<string, mixed> $config
      */
@@ -44,7 +44,6 @@ class RoutingRewrite extends RewriteModule
             'baseUrl' => '/',
             'checkTrailingSlash' => true,
             'versionedFiles' => true,
-            'mindWellKnown' => false,
             'domainApps' => [],
             'rules' => [],
             'defaultController' => 'index.php',
@@ -53,7 +52,7 @@ class RoutingRewrite extends RewriteModule
         $this->addRewriteBase($config['baseUrl']);
 
         if ($config['checkTrailingSlash']) {
-            $this->checkTrailingSlash($config['mindWellKnown']);
+            $this->checkTrailingSlash();
         }
 
         // Append custom redirect rules if provided
@@ -66,28 +65,20 @@ class RoutingRewrite extends RewriteModule
         }
 
         foreach ($config['domainApps'] as $domainApp) {
-            $this->addDomainApp($domainApp['domain'], $domainApp['file'], $config['mindWellKnown']);
+            $this->addDomainApp($domainApp['domain'], $domainApp['file']);
         }
 
-        $this->addDefaultController($config['defaultController'], $config['mindWellKnown']);
+        $this->addDefaultController($config['defaultController']);
     }
 
     /**
      * Redirect (301) the URIs that end neither with a slash nor hold a dot to the same URI plus "/".
-     *
-     * @param bool $mindWellKnown Not used at present.
      */
-    public function checkTrailingSlash(bool $mindWellKnown = false): self
+    public function checkTrailingSlash(): static
     {
         $this->addRewriteCond('%{REQUEST_URI}', '!(/$|\.)');
         $this->addRewriteRule('(.*)$', '%{REQUEST_URI}/', ['R=301', 'L']);
-        //$this->addDirective(new Comment('Check trailing slash'));
-        // $this->addRewriteCond('%{REQUEST_URI}', '!/$');
-        //if ($mindWellKnown) {
         //    $this->addRewriteCond('%{REQUEST_URI}', '!^/.well-known/?.*');
-        //}
-        //$this->addRewriteCond('%{REQUEST_FILENAME}', '!-f');
-        //$this->addRewriteRule('(.*)$', '/$1/', ['L', 'R=301']);
         return $this;
     }
 
@@ -97,13 +88,12 @@ class RoutingRewrite extends RewriteModule
      * @param array<string|array<string, mixed>> $redirects Each entry is a raw line rendered as is,
      * or ['from' => pattern, 'to' => substitution, 'flags' => string[]] (flags default to ['R=301', 'L']).
      */
-    public function appendRules(array $redirects): self
+    public function appendRules(array $redirects): static
     {
         if (!$redirects) {
             return $this;
         }
 
-        //$this->addDirective(new Comment('Route redirects'));
         foreach ($redirects as $redirect) {
             if (is_string($redirect)) {
                 $this->addDirective($redirect);
@@ -118,7 +108,7 @@ class RoutingRewrite extends RewriteModule
     /**
      * Rewrite versioned asset URLs (name_123.css) to the file itself (name.css).
      */
-    public function addVersionedFiles(): self
+    public function addVersionedFiles(): static
     {
         $this->addDirective(new Comment('Rewrite versioned files'));
         $this->addRewriteRule('^(.+)_(\d+)\.(js|css|png|jpg|jpeg|gif|pdf)$', '$1.$3', ['L']);
@@ -131,15 +121,12 @@ class RoutingRewrite extends RewriteModule
      *
      * @param string $domain The exact host name.
      * @param string $appFile The front controller path, relative to the RewriteBase.
-     * @param bool $mindWellKnown Not used at present.
      */
-    public function addDomainApp(string $domain, string $appFile, bool $mindWellKnown = false): self
+    public function addDomainApp(string $domain, string $appFile): static
     {
         $this->addDirective(new Comment('App ' . basename($appFile) . ' controller'));
         $this->addRewriteCond('%{HTTP_HOST}', '=' . $domain);
-        //if ($mindWellKnown) {
         //    $this->addRewriteCond('%{REQUEST_URI}', '!^/.well-known/?.*');
-        //}
         $this->addRewriteCond('%{REQUEST_URI}', '!^/' . $appFile);
         $this->addRewriteCond('%{REQUEST_FILENAME}', '!-f');
         $this->addRewriteCond('%{REQUEST_FILENAME}', '!-d');
@@ -149,16 +136,12 @@ class RoutingRewrite extends RewriteModule
 
     /**
      * Route the requests that match no existing file or directory to the front controller.
-     *
-     * @param bool $mindWellKnown Not used at present.
      */
-    public function addDefaultController(string $controller = 'index.php', bool $mindWellKnown = false): self
+    public function addDefaultController(string $controller = 'index.php'): static
     {
         $this->addDirective(new Comment('Default controller'));
         $this->addRewriteCond('%{REQUEST_URI}', '!^/' . $controller);
-        //if ($mindWellKnown) {
         //    $this->addRewriteCond('%{REQUEST_URI}', '!^/.well-known/?.*');
-        //}
         $this->addRewriteCond('%{REQUEST_FILENAME}', '!-f');
         $this->addRewriteCond('%{REQUEST_FILENAME}', '!-d');
         $this->addRewriteRule('^', $controller, ['L']);

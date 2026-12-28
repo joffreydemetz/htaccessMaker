@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use JDZ\HtaccessMaker\HtAccess;
 use JDZ\HtaccessMaker\HtPasswd;
 use Symfony\Component\Yaml\Yaml;

@@ -7,9 +7,10 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
-use JDZ\HtaccessMaker\Module\RewriteModule;
 use JDZ\HtaccessMaker\Directive\Comment;
 
 /**

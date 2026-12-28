@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker\Directive;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Directive\ValueDirective;
+namespace JDZ\HtaccessMaker\Directive;
 
 /**
  * FileETag directive for controlling the ETag generation for files in .htaccess files.

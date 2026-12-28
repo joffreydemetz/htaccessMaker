@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
 use JDZ\HtaccessMaker\IfModule;
@@ -97,7 +99,7 @@ class BasicAuthModule extends IfModule
     /**
      * Configure basic authentication settings
      */
-    public function setBasicAuth(string $authName, string $authUserFile): self
+    public function setBasicAuth(string $authName, string $authUserFile): static
     {
         $this->addDirective('AuthName "' . $authName . '"');
         $this->addDirective('AuthType Basic');
@@ -113,7 +115,7 @@ class BasicAuthModule extends IfModule
     /**
      * Add password comment that will always be shown (force comment)
      */
-    public function showPasswordComment(string $passwordComment): self
+    public function showPasswordComment(string $passwordComment): static
     {
         $password = new Comment($passwordComment);
         $password->setForceComment(true);
@@ -125,7 +127,7 @@ class BasicAuthModule extends IfModule
      * Let the requests whose URI matches the regex through without a password
      * (a "SetEnvIf Request_URI ... ForceAllow" line).
      */
-    public function addAllowPath(string $path): self
+    public function addAllowPath(string $path): static
     {
         $this->addDirective('SetEnvIf Request_URI "' . $path . '" ForceAllow');
         return $this;
@@ -135,7 +137,7 @@ class BasicAuthModule extends IfModule
      * Let the requests whose User-Agent matches the regex (case-insensitive) through without a password
      * (a "SetEnvIfNoCase User-Agent ... ForceAllow" line).
      */
-    public function addAllowUserAgent(string $userAgent): self
+    public function addAllowUserAgent(string $userAgent): static
     {
         $this->addDirective('SetEnvIfNoCase User-Agent "' . $userAgent . '" ForceAllow');
         return $this;
@@ -144,7 +146,7 @@ class BasicAuthModule extends IfModule
     /**
      * Let the favicon manifest.json and browserconfig.xml through without a password.
      */
-    public function addDefaultPaths(): self
+    public function addDefaultPaths(): static
     {
         $this->addDirective('SetEnvIf Request_URI "favicon/manifest\.json$" ForceAllow');
         $this->addDirective('SetEnvIf Request_URI "favicon/browserconfig\.xml$" ForceAllow');
@@ -156,7 +158,7 @@ class BasicAuthModule extends IfModule
      *
      * @param string[] $paths
      */
-    public function addAllowedPaths(array $paths): self
+    public function addAllowedPaths(array $paths): static
     {
         foreach ($paths as $path) {
             $this->addAllowPath($path);
@@ -169,7 +171,7 @@ class BasicAuthModule extends IfModule
      *
      * @param string[] $userAgents
      */
-    public function addAllowedUserAgents(array $userAgents): self
+    public function addAllowedUserAgents(array $userAgents): static
     {
         foreach ($userAgents as $userAgent) {
             $this->addAllowUserAgent($userAgent);

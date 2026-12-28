@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker;
 
 /**
@@ -23,6 +25,13 @@ namespace JDZ\HtaccessMaker;
  */
 class HtPasswd
 {
+    /**
+     * The cost of a bcrypt hash. Apache checks the password on every request, images
+     * included: PHP's own default (12) takes a quarter of a second each time.
+     */
+    private const int BCRYPT_COST = 8;
+
+    /** @var list<array{name: string, encryptedPassword: string}> */
     protected array $users = [];
 
     /**
@@ -44,7 +53,7 @@ class HtPasswd
      *
      * @throws \InvalidArgumentException when the name is empty or holds a ":", a carriage return or a line feed
      */
-    public function addUser(string $name, string $password, bool $bcrypt = false): self
+    public function addUser(string $name, string $password, bool $bcrypt = false): static
     {
         if ('' === $name || strpbrk($name, ":\r\n") !== false) {
             throw new \InvalidArgumentException('A .htpasswd user name cannot be empty or contain ":", a carriage return or a line feed');
@@ -52,7 +61,7 @@ class HtPasswd
 
         $this->users[] = [
             'name' => $name,
-            'encryptedPassword' => $bcrypt ? password_hash($password, PASSWORD_BCRYPT) : $this->crypt_apr1_md5($password),
+            'encryptedPassword' => $bcrypt ? password_hash($password, PASSWORD_BCRYPT, ['cost' => self::BCRYPT_COST]) : $this->crypt_apr1_md5($password),
         ];
         return $this;
     }
@@ -81,10 +90,10 @@ class HtPasswd
 
         for ($i = 0; $i < 1000; $i++) {
             $new = ($i & 1) ? $plainpasswd : $bin;
-            if ($i % 3) {
+            if (0 !== $i % 3) {
                 $new .= $salt;
             }
-            if ($i % 7) {
+            if (0 !== $i % 7) {
                 $new .= $plainpasswd;
             }
             $new .= ($i & 1) ? $bin : $plainpasswd;
@@ -95,7 +104,7 @@ class HtPasswd
         for ($i = 0; $i < 5; $i++) {
             $k = $i + 6;
             $j = $i + 12;
-            if ($j == 16) {
+            if (16 === $j) {
                 $j = 5;
             }
             $tmp = $bin[$i] . $bin[$k] . $bin[$j] . $tmp;

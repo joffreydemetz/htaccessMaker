@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
 use JDZ\HtaccessMaker\IfModule;
@@ -37,7 +39,7 @@ class RewriteModule extends IfModule
     /**
      * Add a RewriteBase line.
      */
-    public function addRewriteBase(string $urlPath): self
+    public function addRewriteBase(string $urlPath): static
     {
         $this->addDirective(new RewriteBase($urlPath));
         return $this;
@@ -77,7 +79,7 @@ class RewriteModule extends IfModule
      * @param string[] $allowedIps The IPs that still see the site.
      * @param string $maintenancePage The URL path of the maintenance page.
      */
-    public function addMaintenanceMode(array $allowedIps = [], string $maintenancePage = '/maintenance.html'): self
+    public function addMaintenanceMode(array $allowedIps = [], string $maintenancePage = '/maintenance.html'): static
     {
         $this->addDirective(new Comment('Maintenance mode'));
 

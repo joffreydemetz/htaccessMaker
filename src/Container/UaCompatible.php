@@ -7,10 +7,11 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
-use JDZ\HtaccessMaker\Container\FilesMatch;
 use JDZ\HtaccessMaker\Directive\Header;
 
 /**

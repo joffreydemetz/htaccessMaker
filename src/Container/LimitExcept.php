@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
@@ -42,63 +44,32 @@ class LimitExcept extends Container
     }
 
     /**
-     * Merge the config like Container::parseConfig(), storing the authMethods it gives
-     * or keeping the current ones when it gives none.
-     *
-     * @param array<string, mixed> $config
-     * @return array<string, mixed>|false false when the block is off or there is no method.
-     */
-    protected function parseConfig(array $config): array|false
-    {
-        if (empty($config['authMethods'])) {
-            if ($this->authMethods) {
-                $config['authMethods'] = $this->authMethods;
-            }
-        } else {
-            $this->authMethods = $config['authMethods'];
-        }
-
-        $config = parent::parseConfig($config);
-
-        if ($config && empty($config['authMethods']) && !$this->authMethods) {
-            return false;
-        }
-
-        if (false === $config) {
-            return false;
-        }
-
-        return $config;
-    }
-
-    /**
      * Set the HTTP methods of the block.
      *
      * Config keys:
      * - authMethods: the HTTP methods left out of the limit, e.g. ['GET', 'POST']
      * - enabled: see Container::parseConfig()
      *
+     * A config without authMethods keeps the current ones.
+     *
      * @param array<string, mixed> $config
      */
     public function process(array $config = []): void
     {
-        if (empty($config['authMethods']) && $this->authMethods) {
-            $config['authMethods'] = $this->authMethods;
-        }
-
         if (false === ($config = $this->parseConfig($config))) {
             return;
         }
 
-        $this->authMethods = $config['authMethods'];
+        if ($config['authMethods']) {
+            $this->authMethods = array_values(array_unique($config['authMethods']));
+        }
     }
 
     /**
-     * The HTTP methods, space-separated without duplicates, rendered inside the opening <LimitExcept> tag.
+     * The HTTP methods, space-separated, rendered inside the opening <LimitExcept> tag.
      */
     public function attributes(): string
     {
-        $this->authMethods = array_unique($this->authMethods);
         return ' ' . implode(' ', $this->authMethods);
     }
 }

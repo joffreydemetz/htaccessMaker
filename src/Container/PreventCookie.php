@@ -7,12 +7,12 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Container;
 
-use JDZ\HtaccessMaker\Container\FilesMatch;
 use JDZ\HtaccessMaker\Directive\Header;
 use JDZ\HtaccessMaker\Directive\FileETag;
-use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * PreventCookie on FilesMatch
@@ -91,7 +91,7 @@ class PreventCookie extends FilesMatch
     /**
      * Add Cache-Control header with specified value
      */
-    public function addCacheControlHeader(string $value): self
+    public function addCacheControlHeader(string $value): static
     {
         $this->addDirective(new Header('Cache-Control', $value, 'set'));
         return $this;
@@ -100,7 +100,7 @@ class PreventCookie extends FilesMatch
     /**
      * Remove cookie headers from static file responses
      */
-    public function removeCookies(): self
+    public function removeCookies(): static
     {
         $this->addDirective(new Header('Cookie', null, 'unset'));
         $this->addDirective(new Header('Set-Cookie', null, 'unset'));
@@ -110,7 +110,7 @@ class PreventCookie extends FilesMatch
     /**
      * Disable ETags for static files
      */
-    public function disableETags(): self
+    public function disableETags(): static
     {
         $this->addDirective(new FileETag('None'));
         return $this;
@@ -121,7 +121,7 @@ class PreventCookie extends FilesMatch
      *
      * @param string[] $headers Header names, each appended to Vary.
      */
-    public function setVaryHeaders(array $headers): self
+    public function setVaryHeaders(array $headers): static
     {
         // Append each value to the Vary response header. `append` (not `set`)
         // so multiple calls accumulate rather than overwriting; e.g. both
@@ -137,7 +137,7 @@ class PreventCookie extends FilesMatch
      *
      * @param array<string, string> $headers Header name => value, each rendered as "Header append".
      */
-    public function setConnectionHeaders(array $headers): self
+    public function setConnectionHeaders(array $headers): static
     {
         foreach ($headers as $header => $value) {
             $this->addDirective(new Header($header, $value, 'append'));

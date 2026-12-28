@@ -139,6 +139,8 @@ class HtPasswdTest extends TestCase
 
         $this->assertSame(1, preg_match('/^admin:(\$2y\$\d\d\$[.\/0-9A-Za-z]{53})\n$/D', $line, $match), $line);
         $this->assertTrue(password_verify('p4ss word', $match[1]));
+        // 2.0.0: Apache checks it on every request, PHP's default cost (12) takes 230 ms each time
+        $this->assertStringStartsWith('$2y$08$', $match[1]);
     }
 
     /** 1.2.0: the APR1 salt draws from the 64 characters of the alphabet (it drew 8 distinct ones of 36) */

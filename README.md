@@ -10,7 +10,7 @@ I use this library to manage my clients htaccess files based on their needs and 
 - **⚡ Performance Optimized**: Compression, expiry headers, cookie-free static files
 - **🏗️ Modular Architecture**: Directives, containers and Apache-module wrappers that nest freely
 - **🔧 Flexible Configuration**: Array-based `process()` configuration or the fluent API
-- **📝 Documented**: PHPDoc on the public API (full type declarations and `strict_types` come with 2.0.0)
+- **📝 Documented**: PHPDoc on the public API, full type declarations and `strict_types`
 
 ## Installation
 
@@ -20,8 +20,8 @@ composer require jdz/htaccessmaker
 
 ## Requirements
 
-- PHP 8.2 or higher, tested on 8.2 to 8.6 (2.0.0 will require PHP 8.5: see [UPGRADE.md](UPGRADE.md))
-- [`jdz/cspmaker`](https://jdz.joffreydemetz.com/cspmaker) ^1.2 — builds the Content Security Policy
+- PHP 8.5 or higher, tested on 8.5 and 8.6; on PHP 8.2 to 8.4, use `^1.2`
+- [`jdz/cspmaker`](https://jdz.joffreydemetz.com/cspmaker) ^2.0 — builds the Content Security Policy
 
 ## Quick Start
 
@@ -125,12 +125,11 @@ echo $output;
 ### Main Classes (`JDZ\HtaccessMaker\`)
 
 - **`HtAccess`** - Main class for generating .htaccess files
-- **`HtPasswd`** - Generate .htpasswd files for basic authentication; only `name:hash` lines are written, never the clear-text password. APR1-MD5 by default, read by every Apache but fast to crack offline: `addUser($name, $password, true)` writes bcrypt, which Apache 2.4 reads. A name that is empty or contains `:` or a line break is refused
+- **`HtPasswd`** - Generate .htpasswd files for basic authentication; only `name:hash` lines are written, never the clear-text password. APR1-MD5 by default, read by every Apache but fast to crack offline: `addUser($name, $password, true)` writes bcrypt, which Apache 2.4 reads (cost 8, about 15 ms: Apache checks it on every request). A name that is empty or contains `:` or a line break is refused
 - **`Container`** - Base class for grouping related directives
 - **`IfModule`** - Container wrapped in `<IfModule …>` (see above)
 - **`Directive`** - Base class for individual Apache directives
 - **`EmptyLine`** - A blank line in the output
-- **`Csp`** - *Deprecated* (since 1.1.0, removed in 2.0.0) backward-compatible shim over `JDZ\CspMaker\Policy` (keeps `addToGroup()` / `merge($csp, $overwrite)`); use `jdz/cspmaker`'s `CspBuilder` / `Policy` directly
 
 ### Containers (`JDZ\HtaccessMaker\Container\`)
 
@@ -180,9 +179,9 @@ $htaccess = new HtAccess();
 $security = new SecurityRewrite();
 $security->process([
     'blockUrlAttacks' => true,
-    'blockSqlInjection' => true,
-    'blockShellInjection' => true,
     'blockMaliciousRequests' => true,
+    'blockSqlInjection' => true,   // off by default: plain substrings, ?sort=created is blocked too
+    'blockShellInjection' => true, // off by default: /upcoming-events holds "pcom"
     'blacklistUserAgents' => ['badbot'],
 ]);
 
@@ -274,7 +273,7 @@ Defaults in parentheses.
 | `RedirectWwwRewrite` | — (`['enabled' => true]`) |
 | `MaintenanceRewrite` | `allowedIps`, `maintenanceFile` (`/maintenance.html`, escaped in the conditions), `defaultState` (`false`) |
 | `RoutingRewrite` | `baseUrl` (`/`), `checkTrailingSlash` (`true`), `versionedFiles` (`true`), `domainApps` (`[['domain' => …, 'file' => …]]`), `rules` (raw strings or `['from', 'to', 'flags']`), `defaultController` (`index.php`) |
-| `SecurityRewrite` | `blockUrlAttacks`, `blockSqlInjection`, `blockShellInjection`, `blockMaliciousRequests` (all `true`), `blacklistHttpMethods` (`HEAD TRACE TRACK OPTIONS PUT DELETE`; blocking `HEAD` also blocks link checkers and uptime probes: pass your own list to allow it), `blacklistUserAgents`, `blacklistReferrers`, `blockAction` (`/index.php`), `blockFlags` (`R=403,L`) |
+| `SecurityRewrite` | `blockUrlAttacks`, `blockMaliciousRequests` (`true`), `blockSqlInjection`, `blockShellInjection` (`false`: they match plain substrings of the query string and of the URI, so they also block honest URLs), `blacklistHttpMethods` (`TRACE TRACK PUT DELETE`; adding `HEAD` blocks link checkers and uptime probes, `OPTIONS` the CORS preflights), `blacklistUserAgents`, `blacklistReferrers`, `blockAction` (`/index.php`), `blockFlags` (`R=403,L`) |
 | `BrowserRender` | — (`['enabled' => true]`) |
 
 ## API Reference
@@ -282,9 +281,9 @@ Defaults in parentheses.
 ### HtAccess Methods
 
 ```php
-$htaccess->withComments(bool $showComments = true): self
-$htaccess->withApacheCompatibility(bool $ensure = true): self
-$htaccess->addDirective(Directive|Container|string $directive): self
+$htaccess->withComments(bool $showComments = true): static
+$htaccess->withApacheCompatibility(bool $ensure = true): static
+$htaccess->addDirective(Directive|Container|string $directive): static
 $htaccess->toString(): string
 
 // Render a single directive or container on its own
@@ -296,15 +295,15 @@ HtAccess::stringifyDirective(Directive|Container|string $directive, bool $showCo
 ```php
 // All containers support
 $container->process(array $config = []): void
-$container->addDirective(Directive|Container|string $directive): self
-$container->ensureApacheCompatibility(): self
+$container->addDirective(Directive|Container|string $directive): static
+$container->ensureApacheCompatibility(): static
 $container->toString(bool $showComments = true, int $indent = 0): string
 ```
 
 ### HtPasswd Methods
 
 ```php
-$htpasswd->addUser(string $name, string $password, bool $bcrypt = false): self
+$htpasswd->addUser(string $name, string $password, bool $bcrypt = false): static
 $htpasswd->toString(): string
 ```
 
@@ -318,7 +317,6 @@ src/
 ├── IfModule.php              # <IfModule> container
 ├── Directive.php             # Base directive class
 ├── EmptyLine.php
-├── Csp.php                   # Deprecated shim over jdz/cspmaker
 ├── Container/                # Header, CSP, MIME, error, FilesMatch… containers
 │   ├── AntiXSS.php
 │   ├── CspContainer.php
@@ -346,7 +344,7 @@ uses `symfony/yaml` and `jdz/data`, both dev dependencies):
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 2.0.0 changes.
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) says how to move from 1.x.
 
 ## License
 

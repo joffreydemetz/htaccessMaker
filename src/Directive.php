@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker;
 
 /**
@@ -25,7 +27,7 @@ class Directive
     /**
      * Set the directive name, the first word of the rendered line.
      */
-    public function setName(string $name = ''): self
+    public function setName(string $name = ''): static
     {
         $this->name = $name;
         return $this;
@@ -34,7 +36,7 @@ class Directive
     /**
      * Render the directive as a "# " comment line (it is then kept even when comments are off).
      */
-    public function setForceComment(bool $forceComment = true): self
+    public function setForceComment(bool $forceComment = true): static
     {
         $this->forceComment = $forceComment;
         return $this;

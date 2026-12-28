@@ -7,9 +7,10 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
-use JDZ\HtaccessMaker\Module\RewriteModule;
 use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
@@ -30,9 +31,11 @@ class SecurityRewrite extends RewriteModule
      *
      * Config keys:
      * - blockUrlAttacks: base64_encode, <script>, GLOBALS and _REQUEST in the query string (default true)
-     * - blockSqlInjection: SQL keywords and loopback hosts in the query string (default true)
-     * - blockShellInjection: shell, backdoor and command names in the URI (default true)
-     * - blacklistHttpMethods: methods to block (default HEAD, TRACE, TRACK, OPTIONS, PUT, DELETE)
+     * - blockSqlInjection: SQL keywords and loopback hosts in the query string (default false: they are
+     *   plain substrings, so ?sort=created and ?q=selection are blocked too)
+     * - blockShellInjection: shell, backdoor and command names in the URI (default false: plain substrings
+     *   too, /upcoming-events holds "pcom" and /grassroots "root")
+     * - blacklistHttpMethods: methods to block (default TRACE, TRACK, PUT, DELETE)
      * - blacklistUserAgents: User-Agent regexes to block, empty agents included (default []: none)
      * - blacklistReferrers: Referer regexes to block, with the spam list (default []: none)
      * - blockMaliciousRequests: line breaks, traversal and null bytes in the request (default true)
@@ -45,10 +48,10 @@ class SecurityRewrite extends RewriteModule
     {
         $config = array_merge([
             'blockUrlAttacks' => true,
-            'blockSqlInjection' => true,
-            'blockShellInjection' => true,
+            'blockSqlInjection' => false,
+            'blockShellInjection' => false,
             'blockMaliciousRequests' => true,
-            'blacklistHttpMethods' => ['HEAD', 'TRACE', 'TRACK', 'OPTIONS', 'HEAD', 'PUT', 'DELETE'],
+            'blacklistHttpMethods' => ['TRACE', 'TRACK', 'PUT', 'DELETE'],
             'blacklistUserAgents' => [],
             'blacklistReferrers' => [],
             'blockAction' => '/index.php',
@@ -68,8 +71,7 @@ class SecurityRewrite extends RewriteModule
         }
 
         if (!empty($config['blacklistHttpMethods'])) {
-            $config['blacklistHttpMethods'] = array_unique($config['blacklistHttpMethods']);
-            $this->addHttpMethodBlocking($config['blacklistHttpMethods'], $config['blockAction'], $config['blockFlags']);
+            $this->addHttpMethodBlocking(array_unique($config['blacklistHttpMethods']), $config['blockAction'], $config['blockFlags']);
         }
 
         if ($config['blacklistUserAgents']) {
@@ -91,9 +93,8 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addUrlAttackBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addUrlAttackBlocking(string $blockAction = 'index.php', array $flags = ['F']): static
     {
-        //$this->addDirective(new Comment('Block URL attacks'));
 
         // Block base64_encode attempts
         $this->addDirective(new Comment('Block out any script trying to base64_encode data within the URL.'));
@@ -115,8 +116,6 @@ class SecurityRewrite extends RewriteModule
         $this->addDirective(new Comment('Return 403 Forbidden header and show the content of the root homepage'));
         $this->addRewriteRule('.*', $blockAction, $flags);
 
-        // $this->addDirective(new Comment('END Block URL attacks'));
-
         return $this;
     }
 
@@ -126,7 +125,7 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addSqlInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addSqlInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block SQL injection attacks'));
 
@@ -140,7 +139,6 @@ class SecurityRewrite extends RewriteModule
         $this->addRewriteCond('%{QUERY_STRING}', '(alter|create|delete|drop|exec|execute|insert|select|union|update)', ['NC']);
 
         $this->addRewriteRule('.*', $blockAction, $flags);
-        //$this->addDirective(new Comment('END SQL injection blocking'));
 
         return $this;
     }
@@ -151,7 +149,7 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addShellInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addShellInjectionBlocking(string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block shell injection and file upload attacks'));
 
@@ -168,7 +166,6 @@ class SecurityRewrite extends RewriteModule
         $this->addRewriteCond('%{REQUEST_URI}', '(passthru|popen|proc_open|processes|pwd|rmdir|root|safe0ver|search_text|selfremove|setup\.php|shell|system|telnet|trojan|uname|unzip|whoami|xampp)', ['NC']);
 
         $this->addRewriteRule('.*', $blockAction, $flags);
-        //$this->addDirective(new Comment('END Shell injection blocking'));
 
         return $this;
     }
@@ -180,15 +177,13 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addHttpMethodBlocking(array $blockedMethods = ['HEAD', 'TRACE', 'TRACK'], string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addHttpMethodBlocking(array $blockedMethods = ['TRACE', 'TRACK'], string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block dangerous HTTP methods'));
 
         $methodPattern = '^(' . implode('|', $blockedMethods) . ')';
         $this->addRewriteCond('%{REQUEST_METHOD}', $methodPattern, ['NC']);
         $this->addRewriteRule('.*', $blockAction, $flags);
-
-        // $this->addDirective(new Comment('END HTTP method blocking'));
 
         return $this;
     }
@@ -200,7 +195,7 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addReferrerBlocking(array $blockedReferrers = [], string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addReferrerBlocking(array $blockedReferrers = [], string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block malicious referrers'));
 
@@ -216,7 +211,6 @@ class SecurityRewrite extends RewriteModule
         $this->addRewriteCond('%{HTTP_REFERER}', '(semalt|kambasoft|savetubevideo|buttons-for-website|aliexpress)', ['NC']);
 
         $this->addRewriteRule('.*', $blockAction, $flags);
-        //$this->addDirective(new Comment('END Referrer blocking'));
 
         return $this;
     }
@@ -227,7 +221,7 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addRequestBlocking(string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addRequestBlocking(string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block malicious request patterns'));
 
@@ -245,7 +239,6 @@ class SecurityRewrite extends RewriteModule
         $this->addRewriteCond('%{REQUEST_URI}', '(%00|%08|%09|%0a|%0b|%0c|%0d)', ['NC']);
 
         $this->addRewriteRule('.*', $blockAction, $flags);
-        //$this->addDirective(new Comment('END Request blocking'));
 
         return $this;
     }
@@ -258,7 +251,7 @@ class SecurityRewrite extends RewriteModule
      * @param string $blockAction The substitution of the blocking rule.
      * @param string[] $flags The flags of the blocking rule.
      */
-    public function addUserAgentBlocking(array $blockedAgents = [], bool $blockEmpty = true, string $blockAction = 'index.php', array $flags = ['F']): self
+    public function addUserAgentBlocking(array $blockedAgents = [], bool $blockEmpty = true, string $blockAction = 'index.php', array $flags = ['F']): static
     {
         $this->addDirective(new Comment('Block malicious user agents'));
 
@@ -277,8 +270,6 @@ class SecurityRewrite extends RewriteModule
         }
 
         $this->addRewriteRule('.*', $blockAction, $flags);
-
-        // $this->addDirective(new Comment('END User agent blocking'));
 
         return $this;
     }

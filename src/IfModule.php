@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Container;
+namespace JDZ\HtaccessMaker;
 
 /**
  * IfModule
@@ -36,7 +36,7 @@ class IfModule extends Container
     /**
      * Render the directives without (true) or inside (false) the <IfModule> tag.
      */
-    public function withIgnoreTag(bool $ignoreTag = true): self
+    public function withIgnoreTag(bool $ignoreTag = true): static
     {
         $this->ignoreTag = $ignoreTag;
         return $this;
@@ -45,7 +45,7 @@ class IfModule extends Container
     /**
      * Turn the <IfModule> tag on for this container and its nested containers.
      */
-    public function ensureApacheCompatibility(): self
+    public function ensureApacheCompatibility(): static
     {
         $this->ignoreTag = false;
         parent::ensureApacheCompatibility();

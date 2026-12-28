@@ -7,6 +7,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 namespace JDZ\HtaccessMaker\Module;
 
 use JDZ\HtaccessMaker\Directive\Header;
@@ -88,7 +90,7 @@ class DeflateModule extends IfModule
      *
      * @param string[] $mimeTypes
      */
-    public function addMimeTypes(array $mimeTypes): self
+    public function addMimeTypes(array $mimeTypes): static
     {
         $mimeTypesString = implode(' ', $mimeTypes);
         $this->addDirective('AddOutputFilterByType DEFLATE ' . $mimeTypesString);
@@ -99,7 +101,7 @@ class DeflateModule extends IfModule
      * Add browser compatibility rules for compression
      * Handles older browsers that don't support compression properly
      */
-    public function addBrowserCompatibility(): self
+    public function addBrowserCompatibility(): static
     {
         $this->addDirective(new Comment('For incompatible browsers'));
         $this->addDirective('BrowserMatch ^Mozilla/4 gzip-only-text/html');
@@ -118,7 +120,7 @@ class DeflateModule extends IfModule
      *
      * @param string[] $files URI paths, e.g. '/feed.xml'.
      */
-    public function addFileExclusions(array $files = []): self
+    public function addFileExclusions(array $files = []): static
     {
         $this->addDirective(new Comment('Do not compress these files'));
 
@@ -136,10 +138,9 @@ class DeflateModule extends IfModule
     /**
      * Add Vary header for proxies
      */
-    public function addVaryHeader(): self
+    public function addVaryHeader(): static
     {
         $h = new Header('Vary', 'Accept-Encoding', 'append');
-        $h->withVary();
         $h->setCondition('!dont-vary');
         $this->addDirective($h);
 

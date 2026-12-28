@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use JDZ\HtaccessMaker\Container;
 use JDZ\HtaccessMaker\Container\LimitExcept;
 use JDZ\HtaccessMaker\Container\CspContainer;

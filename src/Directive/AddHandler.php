@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker\Directive;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Directive\ValueDirective;
+namespace JDZ\HtaccessMaker\Directive;
 
 /**
  * AddHandler directive for specifying handlers for file extensions in .htaccess files.

@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\IfModule;
+namespace JDZ\HtaccessMaker;
 
 /**
  * Container class for managing directives and nested containers in .htaccess files.
@@ -32,7 +32,7 @@ class Container
     /**
      * Append a directive, a nested container or a raw line (rendered as is, indented) to the container.
      */
-    public function addDirective(Directive|Container|string $directive): self
+    public function addDirective(Directive|Container|string $directive): static
     {
         $this->directives[] = $directive;
         return $this;
@@ -41,7 +41,7 @@ class Container
     /**
      * Turn on the <IfModule> tags of the nested containers (the IfModule subclass turns its own on).
      */
-    public function ensureApacheCompatibility(): self
+    public function ensureApacheCompatibility(): static
     {
         foreach ($this->directives as $directive) {
             if ($directive instanceof Container) {

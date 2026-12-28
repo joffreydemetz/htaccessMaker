@@ -71,7 +71,7 @@ class SecurityRewriteTest extends TestCase
             ],
             'HTTP methods, default list' => [
                 static fn(SecurityRewrite $m) => $m->addHttpMethodBlocking(),
-                self::lines('# Block dangerous HTTP methods', 'RewriteCond %{REQUEST_METHOD} ^(HEAD|TRACE|TRACK) [NC]', 'RewriteRule .* index.php [F]'),
+                self::lines('# Block dangerous HTTP methods', 'RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK) [NC]', 'RewriteRule .* index.php [F]'),
             ],
             'HTTP methods, own list' => [
                 static fn(SecurityRewrite $m) => $m->addHttpMethodBlocking(['PUT', 'DELETE']),
@@ -91,8 +91,11 @@ class SecurityRewriteTest extends TestCase
     }
 
     /**
-     * Default config minus the request blocking (its pattern does not compile, reported).
-     * The default method list names HEAD twice: it is rendered once.
+     * Default config minus the request blocking, tested on its own below.
+     *
+     * 2.0.0: the SQL and shell rules are off (plain substrings: ?sort=created and
+     * /upcoming-events were blocked), HEAD and OPTIONS are let through (uptime
+     * probes, CORS preflights).
      */
     public function testProcessDefaultsWithoutRequestBlocking(): void
     {
@@ -101,14 +104,34 @@ class SecurityRewriteTest extends TestCase
 
         $this->assertSame(self::lines(
             ...self::URL_ATTACKS,
-            ...['RewriteRule .* /index.php [R=403,L]'],
+            ...[
+                'RewriteRule .* /index.php [R=403,L]',
+                '# Block dangerous HTTP methods',
+                'RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|PUT|DELETE) [NC]',
+                'RewriteRule .* /index.php [R=403,L]',
+            ],
+        ), $module->toString());
+    }
+
+    public function testProcessWithTheSqlAndShellRulesOn(): void
+    {
+        $module = new SecurityRewrite();
+        $module->process([
+            'blockUrlAttacks' => false,
+            'blockSqlInjection' => true,
+            'blockShellInjection' => true,
+            'blockMaliciousRequests' => false,
+            'blacklistHttpMethods' => ['HEAD', 'PUT', 'HEAD'],
+        ]);
+
+        $this->assertSame(self::lines(
             ...self::SQL_INJECTION,
             ...['RewriteRule .* /index.php [R=403,L]'],
             ...self::SHELL_INJECTION,
             ...[
                 'RewriteRule .* /index.php [R=403,L]',
                 '# Block dangerous HTTP methods',
-                'RewriteCond %{REQUEST_METHOD} ^(HEAD|TRACE|TRACK|OPTIONS|PUT|DELETE) [NC]',
+                'RewriteCond %{REQUEST_METHOD} ^(HEAD|PUT) [NC]',
                 'RewriteRule .* /index.php [R=403,L]',
             ],
         ), $module->toString());

@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace JDZ\HtaccessMaker\Directive;
+declare(strict_types=1);
 
-use JDZ\HtaccessMaker\Directive\ValueDirective;
+namespace JDZ\HtaccessMaker\Directive;
 
 /**
  * DirectoryIndex directive for specifying the default index files in .htaccess files.
