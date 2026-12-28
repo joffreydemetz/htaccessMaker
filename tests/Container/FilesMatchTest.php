@@ -23,7 +23,7 @@ class FilesMatchTest extends BaseContainerTest
 
         $this->assertSame(
             "<FilesMatch \"\\.(css|js)$\">\n  Header set Cache-Control \"public, max-age=31536000\"\n</FilesMatch>\n\n",
-            $container->toString()
+            $container->toString(),
         );
     }
 

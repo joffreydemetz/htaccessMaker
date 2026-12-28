@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -13,13 +13,13 @@ use JDZ\HtaccessMaker\IfModule;
 use JDZ\HtaccessMaker\Directive\IndexIgnore;
 use JDZ\HtaccessMaker\Directive\Options;
 
-/** 
- * Negotiation module 
- * 
+/**
+ * Negotiation module
+ *
  * Handles content negotiation settings in .htaccess files.
  * It allows enabling/disabling MultiViews, setting index ignore patterns,
  * and adding custom options.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class NegociationModule extends IfModule

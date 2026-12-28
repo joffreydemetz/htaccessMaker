@@ -62,7 +62,7 @@ class MaintenanceRewriteTest extends TestCase
 
         $this->assertStringContainsString(
             "# RewriteRule $ /maintenance.html [L]\n\nRewriteCond %{REQUEST_URI} ^/maintenance\\.html$\n",
-            $module->toString()
+            $module->toString(),
         );
     }
 }

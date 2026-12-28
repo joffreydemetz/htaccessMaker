@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -15,13 +15,13 @@ use JDZ\HtaccessMaker\IfModule;
 
 /**
  * Deflate Module
- * 
+ *
  * This module is responsible for enabling and configuring
  * output compression using mod_deflate.
- * 
+ *
  * It allows you to specify MIME types, browser compatibility,
  * and other settings to optimize the compression process.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class DeflateModule extends IfModule

@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -14,11 +14,11 @@ use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * Security Rewrite
- * 
+ *
  * Handles security-related URL rewriting and blocking.
  * Provides methods to block URL attacks, SQL injection, shell injection,
  * block malicious requests, and more.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class SecurityRewrite extends RewriteModule

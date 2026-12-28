@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -16,10 +16,10 @@ use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * PreventCookie on FilesMatch
- * 
+ *
  * Handles settings to prevent cookies from being set for static files.
  * It allows setting cache control headers, removing cookies, and disabling ETags.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class PreventCookie extends FilesMatch

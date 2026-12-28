@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -13,10 +13,10 @@ use JDZ\HtaccessMaker\Module\RewriteModule;
 use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
- * Routing 
- * 
+ * Routing
+ *
  * Handles URL routing and rewriting for web applications.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class RoutingRewrite extends RewriteModule

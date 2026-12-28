@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -15,14 +15,14 @@ use JDZ\HtaccessMaker\IfModule;
 
 /**
  * Expires Module
- * 
+ *
  * This module is responsible for enabling and configuring
  * the Expires headers in the .htaccess file. It allows you to set
  * caching policies for different types of content.
- * 
+ *
  * It can be used to specify how long browsers should cache
  * static resources like images, CSS, and JavaScript files.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class ExpiresModule extends IfModule

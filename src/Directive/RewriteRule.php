@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -11,11 +11,11 @@ namespace JDZ\HtaccessMaker\Directive;
 
 use JDZ\HtaccessMaker\Directive;
 
-/** 
+/**
  * RewriteRule directive for defining rewrite rules in .htaccess files.
  * This directive allows you to specify rules for rewriting URLs, which can be used to create cleaner
  * and more user-friendly URLs, redirect requests, or perform other URL manipulations.
- * 
+ *
  * @see https://httpd.apache.org/docs/current/mod/mod_rewrite.html#rewriterule
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */

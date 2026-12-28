@@ -77,7 +77,7 @@ class IfModuleTest extends TestCase
 
         $this->assertSame(
             "<IfModule mod_rewrite.c>\n  RewriteEngine On\n  <IfModule mod_ssl.c>\n    SSLEngine On\n  </IfModule>\n\n\n</IfModule>\n\n",
-            $outer->toString()
+            $outer->toString(),
         );
     }
 

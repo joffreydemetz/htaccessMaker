@@ -120,7 +120,7 @@ class CspTest extends TestCase
             "default-src 'self'; connect-src 'self'; font-src 'self' https://fonts.gstatic.com; frame-src 'none'; "
                 . "img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://apis.google.com; "
                 . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;",
-            (string) $csp
+            (string) $csp,
         );
     }
 }

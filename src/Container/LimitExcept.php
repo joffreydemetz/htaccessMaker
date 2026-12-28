@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -11,13 +11,13 @@ namespace JDZ\HtaccessMaker\Container;
 
 use JDZ\HtaccessMaker\Container;
 
-/** 
+/**
  * LimitExcept
- * 
+ *
  * This container is used to limit access to specific HTTP methods
  * for a directory or file in an .htaccess configuration.
  * It allows you to specify which HTTP methods are allowed or denied.
- * 
+ *
  * @see https://httpd.apache.org/docs/current/mod/core.html#limitexcept
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */

@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -13,10 +13,10 @@ use JDZ\HtaccessMaker\Module\RewriteModule;
 
 /**
  * ForceSecureRewrite
- * 
+ *
  * This module forces HTTPS by rewriting HTTP requests to HTTPS.
  * It allows you to specify paths that should be excluded from this rewrite.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class ForceSecureRewrite extends RewriteModule

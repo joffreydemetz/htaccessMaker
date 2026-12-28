@@ -69,7 +69,7 @@ function createHtAccessFromConfig(array $configFiles, string $filename, string $
         }
     } catch (\Throwable $e) {
         echo "KO \n";
-        echo (string)$e;
+        echo (string) $e;
         echo "\n";
     }
 

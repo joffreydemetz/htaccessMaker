@@ -64,7 +64,7 @@ class HtAccessTest extends TestCase
 
         $this->assertSame(
             "Header set X-Test 1\n\n<IfModule mod_deflate.c>\n  SetOutputFilter DEFLATE\n</IfModule>\n\n",
-            $htaccess->toString()
+            $htaccess->toString(),
         );
     }
 
@@ -77,7 +77,7 @@ class HtAccessTest extends TestCase
 
         $this->assertSame(
             "<IfModule mod_headers.c>\n  Header set X-Test 1\n</IfModule>\n\n<IfModule mod_deflate.c>\n  SetOutputFilter DEFLATE\n</IfModule>\n\n",
-            $htaccess->toString()
+            $htaccess->toString(),
         );
     }
 
@@ -138,7 +138,7 @@ class HtAccessTest extends TestCase
                 . "Header always append X-Frame-Options SAMEORIGIN\n"
                 . "Header always set X-Content-Type-Options nosniff\n"
                 . "Header always set Referrer-Policy \"strict-origin-when-cross-origin\"\n\n",
-            $htaccess->toString()
+            $htaccess->toString(),
         );
     }
 
@@ -170,7 +170,7 @@ class HtAccessTest extends TestCase
                 . "Deny from all\n"
                 . "Allow from env=ForceAllow\n"
                 . "Satisfy Any\n\n",
-            $htaccess->toString()
+            $htaccess->toString(),
         );
     }
 
@@ -199,7 +199,7 @@ class HtAccessTest extends TestCase
     {
         $this->assertSame(
             "<IfModule mod_headers.c>\n  Header set X-Test 1\n</IfModule>\n\n",
-            HtAccess::stringifyDirective(self::headersModule())
+            HtAccess::stringifyDirective(self::headersModule()),
         );
     }
 

@@ -31,7 +31,7 @@ class HtPasswdTest extends TestCase
 
         $this->assertMatchesRegularExpression(
             '/^admin:\$apr1\$[.\/0-9A-Za-z]{8}\$[.\/0-9A-Za-z]{22}\nuser:\$apr1\$[.\/0-9A-Za-z]{8}\$[.\/0-9A-Za-z]{22}\n$/D',
-            $htpasswd->toString()
+            $htpasswd->toString(),
         );
     }
 

@@ -48,7 +48,7 @@ class BaseHtAccess extends MyHtaccess
         if ($errorDocuments = $this->config->getArray('errorDocuments')) {
             $container = new ErrorDocuments();
             $container->process([
-                'errorDocuments' => $errorDocuments
+                'errorDocuments' => $errorDocuments,
             ]);
             $this->addDirective($container);
         }

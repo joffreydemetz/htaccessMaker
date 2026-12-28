@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -14,19 +14,19 @@ use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * Basic Authentication Module
- * 
+ *
  * This module provides directives for setting up basic authentication
  * in an .htaccess file, allowing for protected areas with user credentials.
- * 
+ *
  * It supports custom paths that can be accessed without authentication,
  * allowing for more flexible access control.
- * 
+ *
  * It also allows for specific user agents to bypass authentication,
  * making it easier to integrate with various clients and services.
- * 
+ *
  * It includes options for setting the authentication realm,
  * allowing for more granular control over access permissions.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class BasicAuthModule extends IfModule

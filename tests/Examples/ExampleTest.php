@@ -57,7 +57,7 @@ class ExampleTest extends TestCase
             "website\n.htaccess ... OK \n" . $separator
                 . "api\n.htaccess ... OK \n" . $separator
                 . "dev\n.htaccess ... OK \n.htpasswd ... OK \n" . $separator,
-            $output
+            $output,
         );
 
         foreach (['website', 'api', 'dev'] as $name) {
@@ -65,7 +65,7 @@ class ExampleTest extends TestCase
         }
         $this->assertMatchesRegularExpression(
             '/^devuser:\$apr1\$[.\/0-9A-Za-z]{8}\$[.\/0-9A-Za-z]{22}\n$/D',
-            (string) file_get_contents($this->exportsDir . '/dev.htpasswd')
+            (string) file_get_contents($this->exportsDir . '/dev.htpasswd'),
         );
     }
 

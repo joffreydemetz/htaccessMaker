@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -11,11 +11,11 @@ namespace JDZ\HtaccessMaker\Directive;
 
 use JDZ\HtaccessMaker\Directive;
 
-/** 
+/**
  * Header directive for managing HTTP headers in .htaccess files.
  * This directive allows you to set, modify, or remove HTTP headers for responses.
  * It can be used to control caching, security policies, and other aspects of HTTP responses.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class Header extends Directive

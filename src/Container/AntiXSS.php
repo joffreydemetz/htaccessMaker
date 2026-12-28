@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -16,7 +16,7 @@ use JDZ\HtaccessMaker\Directive\Header;
  * Anti-XSS Headers Container
  * This container provides directives to set various HTTP headers
  * that help mitigate cross-site scripting (XSS) attacks.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class AntiXSS extends Container

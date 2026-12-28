@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -13,11 +13,11 @@ use JDZ\HtaccessMaker\Container;
 
 /**
  * FilesMatch
- * 
+ *
  * This container is used to match files based on a regular expression pattern.
  * It allows you to apply directives to specific file types or patterns
  * within your .htaccess configuration.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class FilesMatch extends Container

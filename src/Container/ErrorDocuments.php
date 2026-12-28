@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -15,20 +15,20 @@ use JDZ\HtaccessMaker\Directive\Comment;
 
 /**
  * Container for managing custom error documents
- * 
+ *
  * Handles the configuration of custom error pages for different HTTP status codes.
  * Allows defining custom error pages that are shown when specific HTTP errors occur.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class ErrorDocuments extends Container
 {
     protected array $defaults = [
         'errorDocuments' => [
-            ['code' => 404, 'url' => '/error-404.html']
+            ['code' => 404, 'url' => '/error-404.html'],
         ],
         'commonErrorPages' => null,
-        'customErrors' => []
+        'customErrors' => [],
     ];
 
     /**
@@ -127,7 +127,7 @@ class ErrorDocuments extends Container
             404 => 'not-found.html',
             500 => 'internal-error.html',
             502 => 'bad-gateway.html',
-            503 => 'service-unavailable.html'
+            503 => 'service-unavailable.html',
         ];
 
         foreach ($commonErrors as $code => $filename) {

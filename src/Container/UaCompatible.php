@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -15,11 +15,11 @@ use JDZ\HtaccessMaker\Directive\Header;
 
 /**
  * UaCompatible
- * 
+ *
  * Handles X-UA-Compatible header for browser compatibility.
  * It allows you to specify browser compatibility settings
  * and optionally unset the header for static files.
- * 
+ *
  * @author  Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 class UaCompatible extends Container
@@ -40,7 +40,7 @@ class UaCompatible extends Container
             'otf',
             'woff',
             'woff2',
-            'ico'
+            'ico',
         ],
     ];
 

@@ -63,7 +63,7 @@ class ContainerTest extends BaseContainerTest
         // the child keeps its trailing blank line; HtAccess collapses the run
         $this->assertSame(
             "Directive \"before child\"\nDirective \"in child container\"\n\n\nDirective \"after child\"\n\n",
-            $parent->toString()
+            $parent->toString(),
         );
     }
 
